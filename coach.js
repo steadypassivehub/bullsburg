@@ -1,0 +1,160 @@
+// Bix the Bull: Bullsburg's coach. One short tip per screen, cheers on wins and helps after a wrong answer.
+// Tips are fixed text written for kids (no AI). Seen tips are remembered in S.coach; the Bix button brings the tip back.
+(function () {
+  if (typeof S === 'undefined') return;
+  var ES = S.lang === 'es';
+  var BIX = '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+    '<path d="M30 40 C14 36 8 22 12 12 C18 22 26 26 38 30 Z" fill="#F3E3C3" stroke="#3A2416" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M90 40 C106 36 112 22 108 12 C102 22 94 26 82 30 Z" fill="#F3E3C3" stroke="#3A2416" stroke-width="3" stroke-linejoin="round"/>' +
+    '<ellipse cx="22" cy="52" rx="12" ry="7" transform="rotate(-20 22 52)" fill="#B9774A" stroke="#3A2416" stroke-width="3"/>' +
+    '<ellipse cx="98" cy="52" rx="12" ry="7" transform="rotate(20 98 52)" fill="#B9774A" stroke="#3A2416" stroke-width="3"/>' +
+    '<path d="M60 22 C84 22 96 38 96 58 C96 80 84 98 60 98 C36 98 24 80 24 58 C24 38 36 22 60 22 Z" fill="#B9774A" stroke="#3A2416" stroke-width="3"/>' +
+    '<path d="M32 40 C36 22 84 22 88 40 Z" fill="#05803F" stroke="#3A2416" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M60 38 L96 40 C98 44 92 46 86 45 L60 43 Z" fill="#05803F" stroke="#3A2416" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="60" cy="27" r="3.5" fill="#F7C948" stroke="#3A2416" stroke-width="2"/>' +
+    '<ellipse cx="46" cy="56" rx="6" ry="7" fill="#FFFFFF" stroke="#3A2416" stroke-width="2.5"/><ellipse cx="74" cy="56" rx="6" ry="7" fill="#FFFFFF" stroke="#3A2416" stroke-width="2.5"/>' +
+    '<circle cx="47" cy="57.5" r="3.2" fill="#1B1208"/><circle cx="75" cy="57.5" r="3.2" fill="#1B1208"/><circle cx="48.2" cy="56" r="1.1" fill="#FFFFFF"/><circle cx="76.2" cy="56" r="1.1" fill="#FFFFFF"/>' +
+    '<path d="M39 47 Q46 43 52 46" fill="none" stroke="#3A2416" stroke-width="2.5" stroke-linecap="round"/><path d="M68 46 Q74 43 81 47" fill="none" stroke="#3A2416" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<ellipse cx="60" cy="80" rx="22" ry="15" fill="#F3D9B5" stroke="#3A2416" stroke-width="3"/><ellipse cx="51" cy="78" rx="3" ry="4" fill="#6B4027"/><ellipse cx="69" cy="78" rx="3" ry="4" fill="#6B4027"/>' +
+    '<path d="M52 87 Q60 93 68 87" fill="none" stroke="#3A2416" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<circle cx="35" cy="70" r="4.5" fill="#E8907A" opacity=".55"/><circle cx="85" cy="70" r="4.5" fill="#E8907A" opacity=".55"/></svg>';
+  window.TT_bix = BIX;
+
+  var TIPS = {
+    first: ['Hi, I’m Bix, your money coach! Tap the big green button to start your first lesson. It only takes a few minutes.', '¡Hola, soy Bix, tu entrenador de dinero! Toca el botón verde grande para empezar tu primera lección. Solo toma unos minutos.'],
+    map: ['Welcome back! Tap the green Continue button to pick up where you left off. Each lesson you finish lights up a star.', '¡Bienvenido de nuevo! Toca el botón verde para seguir donde te quedaste. Cada lección que terminas te da estrellas.'],
+    lesson: ['Read the short lesson, then answer the questions. Wrong answers are OK. Just try again!', 'Lee la lección corta y luego responde las preguntas. Equivocarse está bien. ¡Solo inténtalo otra vez!'],
+    market: ['This is pretend money, so you can’t lose real cash. Tap a company, buy a few shares, then tap Next day to see what happens.', 'Este dinero es de mentira, así que no puedes perder dinero real. Toca una empresa, compra unas acciones y luego toca Next day para ver qué pasa.'],
+    charts: ['Each candle is one day. Green means the price went up. Red means it went down. Tap a day to read it.', 'Cada vela es un día. Verde significa que el precio subió. Rojo significa que bajó. Toca un día para leerlo.'],
+    options: ['Options are an advanced tool. Take it slow and read each box before you trade.', 'Las opciones son una herramienta avanzada. Ve despacio y lee cada recuadro antes de operar.'],
+    words: ['Stuck on a word? Look it up here. Every money word in the game has a simple meaning.', '¿Una palabra difícil? Búscala aquí. Cada palabra de dinero del juego tiene un significado sencillo.'],
+    wise: ['This shows how ready you are for your school’s money test. Practice until your bar passes the line!', 'Esto muestra qué tan listo estás para el examen de dinero de tu escuela. ¡Practica hasta que tu barra pase la línea!'],
+    life: ['Life After 18: make grown-up choices with pretend money, like a job, rent and bills, and see how your year turns out.', 'La vida después de los 18: toma decisiones de adulto con dinero de mentira, como trabajo, renta y cuentas, y mira cómo te va en el año.']
+  };
+  var CHEER = [['Great job! Keep going!', '¡Buen trabajo! ¡Sigue así!'], ['You’re getting smarter with money!', '¡Cada vez sabes más de dinero!'], ['Boom! That’s how it’s done.', '¡Así se hace!']];
+  var HELP = [['That’s OK! Read the choices again. Which one matches the lesson?', '¡Está bien! Lee las opciones otra vez. ¿Cuál coincide con la lección?'], ['Almost! Mistakes help your brain learn. Try another one.', '¡Casi! Los errores ayudan a tu cerebro a aprender. Prueba otra.'], ['Take your time. Think about what the lesson said.', 'Tómate tu tiempo. Piensa en lo que dijo la lección.']];
+  var L = function (pair) { return ES ? pair[1] : pair[0]; };
+  var seen = function () { if (!S.coach || typeof S.coach !== 'object') S.coach = {}; return S.coach; };
+  var cur = 'map';
+
+  function card(id) {
+    var c = document.createElement('div'); c.className = 'coach'; c.setAttribute('role', 'status');
+    c.innerHTML = '<div class="coach-face">' + BIX + '</div><div class="coach-say"><b>Bix</b><p>' + L(TIPS[id]) + '</p><button type="button" class="coach-ok">' + (ES ? 'Entendido' : 'Got it') + '</button></div>';
+    c.querySelector('.coach-ok').onclick = function () { seen()[id] = 1; try { save(); } catch (e) {} c.remove(); };
+    return c;
+  }
+  function host(id) {
+    if (id === 'lesson' || id === 'wise' || id === 'life') return document.querySelector('#stage .stage') || document.getElementById('stage');
+    if (id === 'map' || id === 'first') return document.getElementById('map-home');
+    return document.getElementById('v-' + id);
+  }
+  function show(id, force) {
+    cur = id; document.querySelectorAll('.coach').forEach(function (x) { x.remove(); });
+    if (!TIPS[id]) return;
+    if (!force && seen()[id]) { if (id === 'map' || id === 'first') homeBix(); return; }
+    var h = host(id); if (!h || h.hidden) return;
+    var c = card(id), top = h.querySelector('.stage-top');
+    if (top) top.after(c); else h.prepend(c);
+    if (force) c.scrollIntoView({ block: 'nearest' });
+  }
+  function homeBix() { var h = document.getElementById('map-home'); if (!h || h.hidden) return;
+    var nx = document.getElementById('continue'), lab = nx ? nx.textContent.replace(/^[^:]*:\s*/, '') : '';
+    var c = document.createElement('div'); c.className = 'coach coach-sm';
+    c.innerHTML = '<div class="coach-face">' + BIX + '</div><div class="coach-say"><b>Bix</b><p>' + (lab ? T2('Ready for ' + lab + '? Tap the green button!', '¿Listo para ' + lab + '? ¡Toca el botón verde!') : T2('Pick a track below and let’s go!', '¡Elige una ruta abajo y vamos!')) + '</p></div>';
+    h.prepend(c); }
+  var T2 = function (en, es) { return ES ? es : en; };
+  function mapId() { return Object.keys(S.stars || {}).length ? 'map' : 'first'; }
+  window.TT_coach = show;
+
+  // the Bix button: brings back the tip for this screen
+  var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'coach-fab'; fab.innerHTML = BIX;
+  fab.setAttribute('aria-label', ES ? 'Ayuda de Bix' : 'Help from Bix');
+  fab.onclick = function () { show(cur, true); };
+  document.body.appendChild(fab);
+
+  // hook the screens
+  var _go = window.go || go;
+  window.go = go = function (tab, keep) { var r = _go.apply(this, arguments); if (!keep) setTimeout(function () { show(tab === 'map' ? mapId() : tab); }, 30); return r; };
+  document.querySelectorAll('.tab').forEach(function (t) { t.onclick = function () { go(t.dataset.tab); }; });
+  var _show = showMap; window.showMap = showMap = function () { var r = _show.apply(this, arguments); setTimeout(function () { show(mapId()); }, 30); return r; };
+  var _open = openStage; window.openStage = openStage = function (id) { var r = _open.apply(this, arguments); setTimeout(function () { if (document.body.classList.contains('focus')) show('lesson'); }, 30); return r; };
+  ['TT_openWise', 'TT_openLife'].forEach(function (k, i) { var f = window[k]; if (typeof f !== 'function') return;
+    window[k] = function () { var r = f.apply(this, arguments); setTimeout(function () { show(i ? 'life' : 'wise'); }, 30); return r; }; });
+
+  // cheer and help inside quizzes: add a line from Bix to the answer box
+  var mo = new MutationObserver(function () {
+    var w = document.getElementById('why'); if (!w) return; var box = w.querySelector('.why'); if (!box || box.querySelector('.coach-line')) return;
+    var ok = box.classList.contains('ok'), pick = (ok ? CHEER : HELP)[Math.floor(Math.random() * 3)];
+    var line = document.createElement('div'); line.className = 'coach-line'; line.innerHTML = '<span class="coach-mini">' + BIX + '</span><span>' + L(pick) + '</span>';
+    box.appendChild(line);
+  });
+  var stage = document.getElementById('stage'); if (stage) mo.observe(stage, { childList: true, subtree: true });
+
+  // ---------- Home: only Bix, Continue and the 4 tracks. Everything else lives in the ☰ menu ----------
+  var T2 = function (en, es) { return ES ? es : en; };
+  var SHEETS = { today: ['☀️', 'Today: daily goal & quiz', 'Hoy: meta diaria y quiz'], missions: ['🏅', 'Missions', 'Misiones'], levels: ['⭐', 'Player levels', 'Niveles'],
+    how: ['ℹ️', 'How Bullsburg works', 'Cómo funciona Bullsburg'], settings: ['⚙️', 'Settings & more', 'Ajustes y más'] };
+  var built = false, slot, keep = {}, sheet, sheetBody, sheetTitle, curSheet = null;
+  function closeMenu() { document.body.classList.remove('menu-open'); var mb = document.getElementById('menu-btn'); if (mb) mb.setAttribute('aria-expanded', 'false'); }
+  function showSheet(id) {
+    if (id === 'study') { closeMenu(); return openStudy(); }
+    var el = keep[id]; if (!el) return; closeMenu();
+    if (TAB !== 'map' || document.getElementById('map-home').hidden) go('map');
+    mapView(false); curSheet = id;
+    park(); sheetBody.appendChild(el); el.hidden = false; if (el.tagName === 'DETAILS') el.open = true;
+    sheetTitle.textContent = T2(SHEETS[id][1], SHEETS[id][2]);
+    document.body.classList.add('sheetview'); document.querySelectorAll('.coach').forEach(function (x) { x.remove(); }); window.scrollTo(0, 0); }
+  function park() { var h = document.getElementById('sheet-hold'); while (sheetBody && sheetBody.firstChild) { var c = sheetBody.firstChild; if (h && c.nodeType === 1 && !c.matches('details.how')) h.appendChild(c); else c.remove(); } }
+  function closeSheet() { document.body.classList.remove('sheetview'); curSheet = null; park(); }
+  window.TT_sheet = showSheet;
+  function buildHome() {
+    var mh = document.querySelector('#map-home .map-head'), grid = document.querySelector('#map-home .map-grid'), worlds = document.getElementById('worlds');
+    if (!mh || !grid || !worlds) return;
+    if (!built) { built = true; document.body.classList.add('hacc-on');
+      slot = document.createElement('div'); slot.id = 'trk-slot'; mh.after(slot);
+      var home = document.getElementById('map-home');
+      var mp = document.createElement('div'); mp.id = 'map-page';
+      mp.innerHTML = '<div class="mp-top"><button type="button" class="btn ghost" id="mp-back">' + T2('← Home', '← Inicio') + '</button><h2>' + T2('My map', 'Mi mapa') + '</h2></div>';
+      mp.appendChild(worlds); home.appendChild(mp);
+      mp.querySelector('#mp-back').onclick = function () { mapView(false); window.scrollTo(0, 0); };
+      sheet = document.createElement('div'); sheet.id = 'sheet-page';
+      sheet.innerHTML = '<div class="mp-top"><button type="button" class="btn ghost" id="sh-back">' + T2('← Home', '← Inicio') + '</button><h2 id="sh-title"></h2></div><div id="sh-body"></div>';
+      home.appendChild(sheet); sheetBody = sheet.querySelector('#sh-body'); sheetTitle = sheet.querySelector('#sh-title');
+      sheet.querySelector('#sh-back').onclick = function () { closeSheet(); window.scrollTo(0, 0); };
+      var cards = grid.querySelectorAll('.side > .card:not(#today-card)');
+      keep.today = document.getElementById('today-card'); keep.missions = cards[0]; keep.levels = cards[1];
+      var fm = document.querySelector('footer .foot-more'); if (fm) { keep.settings = fm; fm.open = true; }
+      var hold = document.createElement('div'); hold.id = 'sheet-hold'; hold.hidden = true; home.appendChild(hold);
+      ['today', 'missions', 'levels', 'settings'].forEach(function (k) { if (keep[k]) hold.appendChild(keep[k]); });
+      grid.hidden = true;
+      // menu items under the tabs
+      var nav = document.getElementById('main-nav');
+      if (nav) { var hr = document.createElement('div'); hr.className = 'm-sep'; hr.setAttribute('role', 'presentation'); nav.appendChild(hr);
+        [['today'], ['study', '📚', 'Study Hall', 'Sala de estudio'], ['missions'], ['levels'], ['how'], ['settings']].forEach(function (x) {
+          var id = x[0], d = SHEETS[id] || [x[1], x[2], x[3]], b = document.createElement('button'); b.type = 'button'; b.className = 'mitem'; b.dataset.sheet = id;
+          b.innerHTML = '<span class="mi-ic" aria-hidden="true">' + d[0] + '</span><span>' + T2(d[1], d[2]) + '</span>';
+          b.onclick = function (e) { e.stopPropagation(); showSheet(id); }; nav.appendChild(b); }); } }
+    // each render: the tracks go on top; the explainer is kept for its menu page
+    var trk = worlds.querySelector('.tracks'); if (trk) { slot.innerHTML = ''; slot.appendChild(trk); }
+    if (trk) trk.querySelectorAll('[data-trk="invest"],[data-trk="money"]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { closeSheet(); mapView(true); window.scrollTo(0, 0); }, 0); }); });
+    mapView(document.body.classList.contains('mapview'));
+    var how = worlds.querySelector('details.how'); if (how) { how.open = true; keep.how = how; if (curSheet === 'how') { park(); sheetBody.appendChild(how); } else how.remove(); }
+    var any = Object.keys(S.stars || {}).length;
+    document.querySelectorAll('#main-nav .mitem').forEach(function (b) { var id = b.dataset.sheet;
+      b.hidden = (id === 'study' && !any) || ((id === 'missions' || id === 'levels') && !any); });
+  }
+  function mapView(on) { document.body.classList.toggle('mapview', !!on); if (on) closeSheet();
+    document.querySelectorAll('nav.tabs .tab[data-tab="map"]').forEach(function (t) { var isMap = t.classList.contains('mapbtn'); if (TAB === 'map') t.setAttribute('aria-selected', String(isMap === !!on)); });
+    if (on) { document.querySelectorAll('.coach').forEach(function (x) { x.remove(); }); } }
+  window.TT_mapView = mapView;
+  document.querySelectorAll('nav.tabs .tab').forEach(function (t) { t.onclick = function () { var mv = t.classList.contains('mapbtn'); closeSheet(); go(t.dataset.tab); if (t.dataset.tab === 'map') { mapView(mv); window.scrollTo(0, 0); } else mapView(false); }; });
+  var _rm = renderMap; window.renderMap = renderMap = function () { var r = _rm.apply(this, arguments); try { buildHome(); } catch (e) {} return r; };
+  try { buildHome(); } catch (e) {}
+
+  // Bix also greets new players in the welcome box
+  function greet() { var t = document.getElementById('pw-title'); if (!t || t.dataset.bix || !/2-minute|2 minutos/.test(t.textContent)) return; t.dataset.bix = '1';
+    var f = document.createElement('div'); f.className = 'coach-hello'; f.innerHTML = '<span class="coach-mini" style="width:46px;height:46px">' + BIX + '</span><span>' + (ES ? '¡Hola! Soy Bix. ¡Vamos a aprender juntos!' : 'Hi! I’m Bix. Let’s learn together!') + '</span>';
+    var eb = t.previousElementSibling; (eb || t).before(f); }
+  greet(); setTimeout(greet, 400);
+  setTimeout(function () { var v = location.hash.replace('#', ''); show(v && v !== 'map' && TIPS[v] ? v : mapId()); }, 60);
+})();

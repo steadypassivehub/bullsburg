@@ -537,6 +537,13 @@ body::before { background: #FFFFFF; }
 #landing .row{display:flex;gap:12px;flex-wrap:wrap}
 #landing .fine{font-size:14px;color:#4A5A68;font-weight:500}
 #landing .heroart{flex:1 1 300px;display:flex;justify-content:center}
+#landing{display:flex;flex-direction:column}#landing[hidden]{display:none}
+#landing:not(.is-web) .lp-more{display:none}
+#lp-how{scroll-margin-top:96px}
+#landing .lp-tape{flex:none;position:sticky;top:59px;z-index:1}
+#landing .hero{flex:1 0 auto;align-content:center}
+#landing button.ghost{font-family:inherit;cursor:pointer}
+@media (max-width:760px){#landing .hero{gap:22px;padding-top:20px;padding-bottom:24px;flex-direction:column-reverse;flex-wrap:nowrap;justify-content:center;align-items:stretch}#landing .hero>div,#landing .heroart{flex:0 0 auto}#landing .hero>div{gap:14px}#landing .heroart .lgs img{width:112px;height:112px}#landing .heroart .lgs{gap:10px}#landing .heroart .lgs b{font-size:22px}#landing h1{font-size:34px}#landing .sub{font-size:17px}#landing .cta,#landing .ghost{padding:13px 22px;font-size:16px}}
 
 #landing section{padding:56px 0}
 #landing .band{background:#F4F7F6}
@@ -549,26 +556,151 @@ body::before { background: #FFFFFF; }
 #landing .res{background:#05803F;color:#fff}
 #landing .res h2{color:#fff}
 #landing .res ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-#landing .res li{background:rgba(255,255,255,.1);border-radius:14px;padding:18px;font-size:19px;font-weight:700}
-#landing .res li::before{content:"✓  ";color:#EBC77C}
+#landing .res li{background:rgba(0,0,0,.14);border-radius:14px;padding:18px;font-size:19px;font-weight:700}
+#landing .res li::before{content:"✓  ";color:#FFF8E7}
 #landing .end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
 
 #landing footer{border-top:1px solid #E3EAE7;padding:22px 0;font-size:13px;color:#4A5A68}
 #landing footer .lw{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 #landing footer a{color:#4A5A68}
+
+.plan .pl-name i, .coin-row .tagb{background:#8A6A2E !important;color:#FFFFFF !important}
+
+/* Bix the Bull, the coach */
+.coach{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:2px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:18px;padding:12px 14px;margin:6px 0 16px;box-shadow:0 8px 22px -16px rgba(11,31,51,.35);animation:coachIn .35s ease-out}
+.coach-face{flex:none;width:58px;height:58px}.coach-face svg{width:100%;height:100%;display:block}
+.coach-say{min-width:0;flex:1}.coach-say b{display:block;font-family:var(--f-display);font-size:14px;color:var(--accent);letter-spacing:.02em}
+.coach-say p{margin:2px 0 8px;font-size:16px;line-height:1.45;color:var(--ink)}
+.coach-ok{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:14px;padding:8px 16px;border-radius:99px;min-height:40px;cursor:pointer}
+.coach-fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:45;width:54px;height:54px;border-radius:50%;border:2px solid var(--line);background:var(--surface);padding:4px;box-shadow:0 8px 22px -10px rgba(11,31,51,.45);cursor:pointer}
+.coach-fab svg{width:100%;height:100%;display:block}
+body.focus .coach-fab{display:none}
+.coach-line{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;font-size:15px}
+.coach-hello{display:flex;gap:10px;align-items:center;font-weight:800;color:var(--accent);margin-bottom:8px}
+.coach-mini{flex:none;width:34px;height:34px}.coach-mini svg{width:100%;height:100%;display:block}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes coachIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.coach{animation:none} #why{animation:none !important}}
+@media (max-width:760px){body > footer{padding-bottom:72px}}
+
+body.hacc-on #studybtn{display:none}
+.foot-more{width:100%}
+.foot-more > summary{cursor:pointer;font-weight:800;font-size:15px;padding:12px 0;min-height:44px;list-style:none;color:var(--ink)}
+.foot-more > summary::-webkit-details-marker{display:none}
+.foot-more > summary::after{content:" ▾";color:var(--muted)}
+.foot-more[open] > summary::after{content:" ▴"}
+.foot-more > .row{margin-top:8px}
+#map-page{display:none}
+body.mapview #map-page{display:block}
+body.mapview #map-home > :not(#map-page){display:none !important}
+.mp-top{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.mp-top h2{margin:0;font-size:24px}
+#sheet-page .mp-top #sh-back,#map-page .mp-top #mp-back{white-space:nowrap;flex:none}
+#sheet-page .mp-top h2{font-size:clamp(20px,5.6vw,26px);line-height:1.15}
+#sh-body [data-how-ok]{display:none}
+body.hacc-on #map-home{max-width:680px;margin-left:auto;margin-right:auto}
+body.hacc-on footer .wrap,body.hacc-on footer{text-align:center}
+#sheet-page{display:none}
+body.sheetview #sheet-page{display:block}
+body.sheetview #map-home > :not(#sheet-page){display:none !important}
+#sh-body > .card,#sh-body > details{border:0;box-shadow:none;background:transparent;padding:0;margin:0}
+#sh-body > .card > h3:first-child{display:none}
+#sh-body details.how > summary,#sh-body .foot-more > summary{display:none}
+#sh-body .foot-more > .row{margin-top:0}
+nav.mnav .m-sep{height:1px;background:var(--line);margin:6px 8px}
+nav.mnav .mitem{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:12px;background:transparent;padding:11px 14px;min-height:48px;font:inherit;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer;text-align:left}
+nav.mnav .mitem:hover,nav.mnav .tab:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+nav.mnav .mi-ic{width:22px;text-align:center}
+nav.mnav{max-height:calc(100dvh - 90px);overflow-y:auto !important}
+body.focus nav.mnav .mitem,body.focus nav.mnav .m-sep{display:none}
+/* Home dropdowns (1.9) */
+body.hacc-on .map-head > div:first-child{display:none}
+#trk-slot .tracks{margin:14px 0 16px}
+.hacc{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.hacc-i,.hacc-row{border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.hacc-i > summary,.hacc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;min-height:56px;box-sizing:border-box;font:inherit;font-weight:800;font-size:17px;color:var(--ink);cursor:pointer;list-style:none;width:100%;text-align:left}
+.hacc-i > summary::-webkit-details-marker{display:none}
+.hacc-ic{display:inline-block;width:28px}
+.hacc-chev{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .2s}
+.hacc-i[open] > summary .hacc-chev{transform:rotate(180deg)}
+.hacc-b{padding:0 12px 12px}
+.hacc-b > .card{border:0;box-shadow:none;padding:4px;background:transparent;margin:0}
+.hacc-b > .card > h3:first-child{display:none}
+.hacc-b details.how{border:0;box-shadow:none;background:transparent;margin:0}
+.hacc-b details.how > summary{display:none}
+.coach-sm{padding:10px 12px;align-items:center}.coach-sm .coach-face{width:46px;height:46px}.coach-sm .coach-say p{margin:0;font-size:15px}
+@media (prefers-reduced-motion: reduce){.hacc-chev{transition:none}}
+/* ===== 1.9 simpler layout ===== */
+.tab .ti{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tab .tl-s{display:none}
+body.focus nav.tabs, body.focus .tape, body.focus .player{display:none !important}
+body.focus > footer{display:none}
+/* menu on every screen size */
+  .menu-btn{position:relative;z-index:2;margin-left:2px;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0;cursor:pointer}
+  .menu-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  body.menu-open .menu-btn{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .hud{position:sticky}
+  nav.tabs.mnav{display:none;position:absolute;top:calc(100% + 6px);right:max(12px,env(safe-area-inset-right,0px));z-index:60;width:min(270px,calc(100vw - 24px));flex-direction:column;gap:4px;padding:8px;margin:0;overflow:visible;
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -14px rgba(11,31,51,.4)}
+  body.menu-open nav.tabs.mnav{display:flex}
+  nav.mnav .tab{width:100%;justify-content:flex-start;gap:12px;border:0 !important;border-radius:12px;padding:12px 14px;min-height:50px;font-size:16px;background:transparent !important;color:var(--ink) !important;box-shadow:none !important}
+  nav.mnav .tab .ti{width:22px;height:22px}
+  nav.mnav .tab .tl-s{display:none}
+  nav.mnav .tab[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 12%,transparent) !important;color:var(--accent) !important}
+  nav.mnav .modes{display:flex;margin:4px 6px 8px;padding:4px}
+  nav.mnav .modes button{flex:1;padding:10px 8px;font-size:15px}
+  body.focus .menu-btn{margin-left:auto}
+  body.focus nav.tabs.mnav{display:none !important}
+  body.focus.menu-open nav.tabs.mnav{display:flex !important}
+  body.focus nav.mnav .tab{display:none}
+  /* Duolingo-style: a right answer slides up a big bar with the Next button */
+  body.focus #why:has(> .why.ok){position:fixed;left:0;right:0;bottom:0;z-index:55;margin:0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+    background:color-mix(in srgb,var(--up) 14%,var(--surface));border-top:2px solid color-mix(in srgb,var(--up) 45%,transparent);box-shadow:0 -10px 30px -18px rgba(11,31,51,.45);animation:sheetUp .25s ease-out}
+  body.focus #why:has(> .why.ok) .why.ok{background:transparent;border:0;padding:0;margin:0}
+  body.focus #why:has(> .why.ok) .row{margin-top:12px !important}
+  body.focus #why:has(> .why.ok) .row > .btn{flex:1 1 auto;width:100%;min-height:54px;font-size:18px}
+  body.focus #stage{padding-bottom:180px}
+@media (max-width: 760px){
+  .hud-row{flex-wrap:nowrap;gap:8px;padding-block:8px}
+  .logo .wordmark{display:none}
+  .player{gap:8px}
+  .hud .xpbox{display:none !important}
+  body.focus{padding-bottom:0}
+  /* home: one compact row of tracks, the map before the explainer */
+  #worlds{display:flex;flex-direction:column}
+  #worlds > .how{order:50;margin-top:6px}
+  #trk-slot > .tracks{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+  #trk-slot > .tracks button{padding:9px 3px;border-radius:12px}
+  #trk-slot > .tracks button b{font-size:12px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:auto}
+  html[lang="es"] #trk-slot > .tracks button b{font-size:11px}
+  #trk-slot > .tracks button small{font-size:10.5px}
+  .map-head p{display:none}
+  /* market: one main button, the rest small and grouped */
+  .mkt-bar:not([hidden]){display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+  .mkt-bar .daychip{grid-column:1 / 2}
+  .mkt-bar #m-next{grid-column:2 / 4;min-height:52px;font-size:17px}
+  .mkt-bar #m-skip,.mkt-bar #m-reset,.mkt-bar #m-addcash{font-size:13px;padding:8px 4px;min-height:44px}
+  body.focus #stage .row > .btn:not(.ghost){flex:1 1 auto;min-height:52px;font-size:17px;justify-content:center}
+  body.focus #stage .row > .btn.ghost{min-height:52px}
+  body.focus #stage .row:has(> .btn){width:100%;box-sizing:border-box}
+  body.focus .lp-dots i{height:6px;flex:1;max-width:none}
+  body.focus .lp-dots{display:flex;gap:6px}
+}
 </style>
 <div id="landing" hidden>
   <header><div class="lw"><span class="lgw"><img src="bullsburg-mark.svg" alt="" width="34" height="34"><b>BULLSBURG</b></span><button class="cta sm" data-play>Start free</button></div></header>
+  <div class="tape lp-tape" aria-hidden="true"><div class="tape-in" id="lp-tape"></div></div>
   <div class="lw hero">
     <div>
       <div class="pill">The money game for teens</div>
       <h1>Helping kids become <em>financially literate</em> in weeks.</h1>
       <p class="sub">Real-life money skills, so your kid is ready before 18.</p>
-      <div class="row"><button class="cta" data-play>Start free</button><a class="ghost" href="#lp-how">See how it works</a></div>
+      <div class="row"><button class="cta" data-play>Start free</button><button type="button" class="ghost" data-play data-how>See how it works</button></div>
       <div class="fine">10 minutes a day · Pretend money · iPhone, Android and web</div>
     </div>
     <div class="heroart"><span class="lgs"><img src="bullsburg-mark.svg" alt=""><b>BULLSBURG</b></span></div>
   </div>
+  <div class="lp-more">
   <section class="band"><div class="lw">
     <div class="kick" style="color:#B4442F">THE PROBLEM</div>
     <h2>Most kids turn 18 without knowing how money works.</h2>
@@ -588,7 +720,7 @@ body::before { background: #FFFFFF; }
     </div>
   </div></section>
   <section class="res"><div class="lw">
-    <div class="kick" style="color:#EBC77C">THE RESULT</div>
+    <div class="kick" style="color:#FFF8E7">THE RESULT</div>
     <h2>In weeks, your kid can:</h2>
     <ul><li>Build a budget</li><li>Read a paycheck</li><li>Use credit wisely</li><li>Understand taxes</li><li>Practice investing</li><li>Save with a goal</li></ul>
   </div></section>
@@ -603,15 +735,20 @@ body::before { background: #FFFFFF; }
     <div class="row" style="justify-content:center"><button class="cta" data-play>Play free on the web</button><a class="ghost" href="https://apps.apple.com/app/id6833590463">App Store</a><a class="ghost" href="https://play.google.com/store/apps/details?id=com.bullsburg.app">Google Play</a></div>
   </div></section>
   <footer><div class="lw"><div>© 2026 Bullsburg LLC · Fredericksburg, VA · <a href="privacy.html">Privacy</a> · <a href="parents.html">Parents</a></div><div>Pretend money only. Not financial advice.</div></div></footer>
+  </div>
 </div>
 <script>
 (function(){
   var L=document.getElementById('landing');
-  var web=(window.TT_BUILD==='web');
-  var seen=false;try{seen=localStorage.getItem('bb.playing')==='1'}catch(e){}
-  var deep=location.search||location.hash;
-  if(web&&!seen&&!deep){L.hidden=false;document.documentElement.style.overflow='hidden';}
-  L.addEventListener('click',function(e){var t=e.target.closest('[data-play]');if(!t)return;try{localStorage.setItem('bb.playing','1')}catch(_){};L.hidden=true;document.documentElement.style.overflow='';window.scrollTo(0,0);});
+  var back=false;try{back=localStorage.getItem('bb.playing')==='1'}catch(e){}
+  var shown=false;try{shown=sessionStorage.getItem('bb.pre')==='1'}catch(e){}
+  var deep=location.search||(location.hash&&location.hash!=='#map');
+  if(back){L.querySelectorAll('.cta[data-play]').forEach(function(b){b.textContent=(document.documentElement.lang==='es'?'¡A jugar!':'Let\u2019s play');});}
+  var isWeb=(window.TT_BUILD==='web'); if(isWeb)L.classList.add('is-web');
+  if(!shown&&!deep){L.hidden=false;document.documentElement.style.overflow='hidden';}
+  var fillTape=function(){var a=document.getElementById('tape'),b=document.getElementById('lp-tape');if(a&&b&&a.innerHTML)b.innerHTML=a.innerHTML;};fillTape();setTimeout(fillTape,300);setTimeout(fillTape,1500);
+  L.addEventListener('click',function(e){var t=e.target.closest('[data-play]');if(!t)return;if(isWeb&&t.hasAttribute('data-how')){var h=document.getElementById('lp-how');if(h){h.scrollIntoView({behavior:'smooth',block:'start'});return;}}try{localStorage.setItem('bb.playing','1');sessionStorage.setItem('bb.pre','1')}catch(_){};L.hidden=true;document.documentElement.style.overflow='';window.scrollTo(0,0);
+    if(t.hasAttribute('data-how'))setTimeout(function(){if(window.TT_sheet)window.TT_sheet('how');},80);});
 })();
 </script>
 
@@ -632,13 +769,15 @@ body::before { background: #FFFFFF; }
         <div class="lvl-badge" id="h-lvl" aria-label="Level">1</div>
         <div class="xpbox"><div class="rank" id="h-rank">Piggy Bank Rookie</div><div class="xpbar"><i id="h-bar"></i></div><div class="xpnum mono" id="h-xp">0 / 100 XP</div></div>
       </div>
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab" role="tab" data-tab="map">Map</button>
-      <button class="tab" role="tab" data-tab="charts">Chart Lab</button>
-      <button class="tab" role="tab" data-tab="market">Practice Market</button>
-      <button class="tab" role="tab" data-tab="options">Options Lab</button>
-      <button class="tab" role="tab" data-tab="words">Word Book</button>
+    <nav class="tabs" id="main-nav" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="map"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="tl-l">Home</span><span class="tl-s">Home</span></button>
+      <button class="tab mapbtn" role="tab" data-tab="map" data-mapview="1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span class="tl-l">My map</span><span class="tl-s">My map</span></button>
+      <button class="tab" role="tab" data-tab="charts"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span class="tl-l">Chart Lab</span><span class="tl-s">Charts</span></button>
+      <button class="tab" role="tab" data-tab="market"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span class="tl-l">Practice Market</span><span class="tl-s">Market</span></button>
+      <button class="tab" role="tab" data-tab="options"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span class="tl-l">Options Lab</span><span class="tl-s">Options</span></button>
+      <button class="tab" role="tab" data-tab="words"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 4v12a4 4 0 0 0 4 4"/></svg><span class="tl-l">Word Book</span><span class="tl-s">Words</span></button>
     </nav>
   </div>
   <div class="tape" aria-hidden="true"><div class="tape-in" id="tape"></div></div>
@@ -817,8 +956,10 @@ body::before { background: #FFFFFF; }
 <footer>
   <div class="wrap row">
     <p style="max-width:70ch">For learning only. Companies, prices and news are pretend. Not financial advice. Real investing has real risk.</p>
+    <details class="foot-more"><summary>⚙️ <span>Settings &amp; more</span></summary>
     <div class="row"><label class="chk"><input type="checkbox" id="teacher"> Teacher mode (unlock free stages)</label><button class="btn ghost" id="restore" style="font-size:13px;padding:7px 12px">Restore purchase</button><a href="privacy.html" style="font-size:13px;color:var(--muted);font-weight:700">Privacy policy</a><button class="btn ghost" id="managesub" style="font-size:13px;padding:7px 12px">Manage subscription</button><button class="btn ghost" id="resetall" style="font-size:13px;padding:7px 12px">Reset progress</button></div>
     <div class="row" id="extras" style="justify-content:flex-start;gap:8px;width:100%"><button class="btn ghost" id="student-btn" style="font-size:13px;padding:7px 12px">🎓 I'm a student</button><button class="btn ghost" id="invite-btn" style="font-size:13px;padding:7px 12px">🎁 Invite a friend</button><a class="btn ghost" id="parents-link" href="parents.html" target="_blank" rel="noopener" style="font-size:13px;padding:7px 12px;text-decoration:none">For parents</a><a class="btn ghost" href="teacher.html" id="teacher-link" target="_blank" rel="noopener" style="font-size:13px;padding:7px 12px;text-decoration:none">For teachers</a></div>
+    </details>
   </div>
 </footer>
 
@@ -1534,7 +1675,7 @@ const paid = id => PAID.has(id) && !S.full;
 function isOpen(tab) { if (tab === 'options' && !S.full) return false; const g = LAB_GATE[tab]; return !g || S.teacher || !!S.stars[g]; }
 function isUnlocked(id) { if (S.teacher) return true; const tl = TRACK[trackOf(id)], i = tl.indexOf(id); return i === 0 || !!S.stars[tl[i - 1]]; }
 let TAB = 'map';
-function go(tab, keepStage) { TAB = tab; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === tab));
+function go(tab, keepStage) { TAB = tab; document.body.dataset.tab = tab; if (!keepStage) document.body.classList.remove('focus'); document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === tab));
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + tab);
   try { history.replaceState(null, '', '#' + tab); } catch (e) {}
   if (tab === 'map' && !keepStage) showMap();
@@ -1542,6 +1683,17 @@ function go(tab, keepStage) { TAB = tab; document.querySelectorAll('.tab').forEa
   if (tab === 'market') renderMarket(); if (tab === 'options') renderOpt(); if (tab === 'charts') { drawLab(); drawTrend(); }
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => go(t.dataset.tab));
+(function () { const nav = document.querySelector('nav.tabs'), home = nav && nav.parentElement, mq = window.matchMedia && matchMedia('(max-width: 760px)');
+  const mb = document.getElementById('menu-btn');
+  const setMenu = open => { document.body.classList.toggle('menu-open', open); if (mb) mb.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  if (mb) mb.onclick = e => { e.stopPropagation(); setMenu(!document.body.classList.contains('menu-open')); };
+  document.addEventListener('click', e => { if (document.body.classList.contains('menu-open') && !nav.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setMenu(false); if (mb) mb.focus(); } });
+  nav.addEventListener('click', e => { if (e.target.closest('.tab')) setMenu(false); });
+  const modes = document.querySelector('.hud .modes'), modesHome = modes && modes.parentElement, modesNext = modes && modes.nextElementSibling;
+  const place = () => { if (!nav) return; nav.classList.add('mnav'); if (modes && modes.parentElement !== nav) nav.prepend(modes); };
+  place(); try { mq.addEventListener('change', place); } catch (e) { try { mq.addListener(place); } catch (e2) {} } })();
+
 document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
 function lockScreen(tab) { const v = $('#v-' + tab); [...v.children].forEach(c => { if (!c.classList.contains('lockscreen')) c.hidden = true; }); let ls = v.querySelector('.lockscreen');
   if (!ls) { ls = document.createElement('div'); ls.className = 'lockscreen'; v.appendChild(ls); } const st = BYID[LAB_GATE[tab]];
@@ -1604,11 +1756,11 @@ new ResizeObserver(() => drawTrails()).observe($('#worlds'));
 function renderMissions() { $('#missions').innerHTML = MISSIONS.map(m => `<div class="mission ${S.missions[m.id] ? 'got' : ''}"><span class="ck">${S.missions[m.id] ? '✓' : ''}</span><div><b>${m.title}</b><small>${m.d}</small></div><span class="xp">+${m.xp} XP</span></div>`).join(''); }
 function renderRanks() { const me = levelOf(S.xp); $('#ranks').innerHTML = RANKS.map((r, i) => `<div class="rankrow ${i === me ? 'me' : ''}"><span>Lv ${i + 1} · ${r[1]}</span><span class="mono">${r[0]} XP</span></div>`).join(''); }
 function wireStudyBtn() { const b = document.getElementById('studybtn'); if (b) b.onclick = () => openStudy(); }
-function showMap() { wireStudyBtn(); $('#stage').hidden = true; $('#map-home').hidden = false; renderMap(); }
+function showMap() { document.body.classList.remove('focus'); wireStudyBtn(); $('#stage').hidden = true; $('#map-home').hidden = false; renderMap(); }
 
 /* ================= STAGE / QUIZ ================= */
 let Q = null;
-function openStage(id) { const s = BYID[id]; if (paid(id)) return openPaywall(); if (!isUnlocked(id)) return; go('map', true); $('#map-home').hidden = true; const st = $('#stage'); st.hidden = false;
+function openStage(id) { const s = BYID[id]; if (paid(id)) return openPaywall(); if (!isUnlocked(id)) return; go('map', true); document.body.classList.add('focus'); $('#map-home').hidden = true; const st = $('#stage'); st.hidden = false;
   const wname = WORLDS[s.world - 1].name; const num = L.filter(x => x.world === s.world && !x.boss).findIndex(x => x.id === id) + 1;
   if (s.boss) { const qs = drawQs(s.pool.flatMap(pid => bankOf(pid)), s.final ? 12 : 7);
     Q = { id, qs, i: 0, miss: 0, hearts: 3, boss: true };
@@ -1652,7 +1804,7 @@ function renderQ() { const box = $('#quiz'); const q = Q.qs[Q.i]; const n = Q.qs
   box.innerHTML = `<div class="qhead"><span class="eyebrow">${Q.practice ? (Q.review ? tt('Review') : 'Practice') : Q.boss ? 'Boss question' : 'Checkpoint'} ${Q.i + 1} of ${n}</span>${Q.practice ? '<span class="mono muted" style="font-size:12px">Study mode</span>' : Q.boss ? `<span class="hearts" aria-label="${Q.hearts} hearts left">${[0, 1, 2].map(i => i < Q.hearts ? '♥' : '<span class="gone">♥</span>').join('')}</span>` : '<span class="mono muted" style="font-size:12px">+20 XP if right first try</span>'}</div>
     <div class="qprog"><i style="width:${Q.i / n * 100}%"></i></div><div class="qcard"><div class="q">${q.q}</div><div class="opts">${order.map((x, j) => `<button class="opt" data-k="${x.k}"><span class="k">${'ABCD'[j]}</span>${x.t}</button>`).join('')}</div><div id="why"></div></div>`;
   let tried = false;
-  box.querySelectorAll('.opt').forEach(b => b.onclick = () => { const right = +b.dataset.k === 0; if (!tried) logQ(q, right);
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => { setTimeout(() => { const w = document.getElementById('why'); if (w && w.firstChild) w.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }, 40); const right = +b.dataset.k === 0; if (!tried) logQ(q, right);
     if (right) { box.querySelectorAll('.opt').forEach(o => o.disabled = true); b.classList.add('right');
       if (!tried && !Q.practice) addXP(Q.boss ? 15 : 20, b);
       $('#why').innerHTML = `<div class="why ok"><b>${['Nice!', 'You got it!', 'Correct!', 'Boom!'][Math.floor(Math.random() * 4)]}</b>${q.why}</div><div class="row" style="margin-top:12px"><button class="btn" id="nextq">${Q.i + 1 < n ? 'Next question' : 'Finish'}</button></div>`;
@@ -2513,5 +2665,6 @@ const start = (location.hash || '').slice(1); go(['map', 'charts', 'market', 'op
 <script src="life.js"></script>
 <script src="charts.js"></script>
 <script src="market.js"></script>
+<script src="coach.js"></script>
 
 <script src="cloud.js"></script><script src="school.js"></script><script src="mday.js"></script><script src="live.js"></script><script>if('serviceWorker' in navigator){var _hadSW=!!navigator.serviceWorker.controller,_rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_hadSW&&!_rl){_rl=true;location.reload()}});addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})})}</script></body></html>
