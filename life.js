@@ -501,7 +501,7 @@
   /* ---------- screens ---------- */
   function stage() { go('map', true); $('#map-home').hidden = true; const st = $('#stage'); st.hidden = false; return st; }
   function frame(inner) { const st = stage();
-    st.innerHTML = tx('<div class="stage life tyc"><div class="stage-top"><button class="btn ghost" id="back">← Map</button><span class="eyebrow">Life After 18</span></div>' + inner + '</div>');
+    st.innerHTML = tx('<div class="stage life tyc"><div class="stage-top"><button class="btn ghost" id="back">← Home</button><span class="eyebrow">Life After 18</span></div>' + inner + '</div>');
     $('#back').onclick = () => { closeModal(); stopClock(); showMap(); }; return st; }
   function intro() {
     stopClock();

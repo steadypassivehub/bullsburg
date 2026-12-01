@@ -973,6 +973,7 @@ Object.assign(ES, {
 "Still due today:": "Pendientes hoy:",
 "Review more": "Repasar más",
 "Back to map": "Volver al mapa",
+"Back to home": "Volver al inicio",
 "Nothing to review today. Come back tomorrow!": "No hay nada que repasar hoy. ¡Vuelve mañana!",
 "Review due today:": "Repaso pendiente hoy:",
 "Learning time this week:": "Tiempo de aprendizaje esta semana:",
