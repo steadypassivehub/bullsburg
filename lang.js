@@ -74,7 +74,7 @@
   }
   var css = document.createElement('style');
   css.textContent = '.tts{float:right;margin:0 0 6px 10px;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
-    '.tts:hover{border-color:var(--accent)} .tts[aria-pressed=true]{background:var(--accent);color:var(--accent-ink,#0A1F1A)}';
+    '@media (hover:hover){.tts:hover{border-color:var(--accent)}} .tts[aria-pressed=true]{background:var(--accent);color:var(--accent-ink,#0A1F1A)}';
   document.head.appendChild(css);
   function add(el) { if (el.dataset.tts) return; el.dataset.tts = '1';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'tts'; b.textContent = '🔊'; b.setAttribute('aria-pressed', 'false');

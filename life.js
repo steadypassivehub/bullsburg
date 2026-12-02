@@ -770,7 +770,7 @@
   const css = document.createElement('style');
   css.textContent = '.life-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}' +
     '.life-opt{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:14px;font:inherit;cursor:pointer;min-height:56px}' +
-    '.life-opt:hover:not(:disabled):not(div){border-color:var(--accent)} .life-opt:disabled,.life-opt[aria-disabled=true]{opacity:.55} .life-opt:disabled{cursor:not-allowed} .life-opt b{font-size:16px} .life-ic{font-size:28px;line-height:1}' +
+    '@media (hover:hover){.life-opt:hover:not(:disabled):not(div){border-color:var(--accent)}} .life-opt:disabled,.life-opt[aria-disabled=true]{opacity:.55} .life-opt:disabled{cursor:not-allowed} .life-opt b{font-size:16px} .life-ic{font-size:28px;line-height:1}' +
     '.life-opt[aria-current=true],.life-opt.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)} div.life-opt{cursor:default}' +
     '.life .card{margin-top:12px} .life-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,120px),1fr));gap:8px;margin:10px 0}' +
     '.life-stats>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}.life-stats span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}.life-stats b{font-family:var(--f-mono);font-size:16px;overflow-wrap:anywhere}' +

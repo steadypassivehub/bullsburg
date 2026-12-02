@@ -44,7 +44,7 @@
 #live .lv-opt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:14px 16px;font-size:clamp(16px,1.9vw,22px);font-weight:700;min-height:64px;width:100%}
 #live .lv-opt .k{flex:none;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);background:var(--surface2);color:var(--ink)}
 #live button.lv-opt:not(:disabled){cursor:pointer}
-#live button.lv-opt:not(:disabled):hover{border-color:var(--accent)}
+@media (hover:hover){#live button.lv-opt:not(:disabled):hover{border-color:var(--accent)}}
 #live .lv-opt.pick{border-color:var(--accent);background:var(--surface2)}
 #live .lv-opt.right{border-color:var(--up);background:rgba(67,219,155,.12)}
 #live .lv-opt.wrong{border-color:var(--down);background:rgba(255,122,112,.10)}
