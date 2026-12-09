@@ -27,8 +27,8 @@
     var p = Math.round(100 * (z >= 0 ? .5 * (1 + e) : .5 * (1 - e))); p = Math.max(3, Math.min(97, p));
     return { pct: p, score: Math.round(pred), sure: tests.length >= 2 && cov >= .75, label: p >= 85 ? 'Very likely to pass' : p >= 65 ? 'Likely to pass' : p >= 40 ? 'Could go either way' : 'Not ready yet' };
   }
-  function predictCard() { if (!S.full) return '<div class="card" style="margin-top:10px"><b>🔑 Pass predictor and certificate</b><p class="muted" style="margin:6px 0 0">See your chance of passing the W!SE test and earn a printable certificate with the full game.</p></div>'; var P = predict();
-    if (P.need) return '<div class="card" style="margin-top:12px"><h3 style="margin:0">Pass predictor</h3><p class="muted" style="margin:6px 0 0">Answer ' + P.need + ' more W!SE practice question' + (P.need === 1 ? '' : 's') + ' to see your chance of passing.</p></div>';
+  function predictCard() { if (!S.full) return '<div class="card" style="margin-top:10px"><b>🔑 Pass predictor and certificate</b><p class="muted" style="margin:6px 0 0">See your chance of passing a finance test like W!SE and earn a printable certificate with the full game.</p></div>'; var P = predict();
+    if (P.need) return '<div class="card" style="margin-top:12px"><h3 style="margin:0">Pass predictor</h3><p class="muted" style="margin:6px 0 0">Answer ' + P.need + ' more test prep question' + (P.need === 1 ? '' : 's') + ' to see your chance of passing.</p></div>';
     var col = P.pct >= 65 ? 'var(--up)' : P.pct >= 40 ? 'var(--sun)' : 'var(--down)';
     return '<div class="card" style="margin-top:12px" id="w-pred"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Pass predictor</h3><b style="font-size:20px;color:' + col + '">' + P.label + '</b></div>' +
       '<p style="margin:8px 0 0">If you took the real test today, we estimate about ' + (/^(8|11|18)/.test(String(P.pct)) ? 'an' : 'a') + ' <b>' + P.pct + '% chance</b> of passing, with a likely score near <b>' + P.score + '%</b>.</p>' +
@@ -41,7 +41,7 @@
     return base + '?n=' + encodeURIComponent(name) + '&s=' + best.pct + '&d=' + ymd; }
   function cert() {
     var nm = (S.certName || (S.sch && S.sch.name) || '').slice(0, 40);
-    pwShow('<div class="eyebrow">Practice certificate</div><h2 id="pw-title">W!SE Prep: Practice Test Passed</h2><p class="muted" style="margin-top:6px">Type your name the way it should appear. It’s saved only on this device and in the certificate link.</p>' +
+    pwShow('<div class="eyebrow">Practice certificate</div><h2 id="pw-title">Finance Test Prep: Practice Test Passed</h2><p class="muted" style="margin-top:6px">Type your name the way it should appear. It’s saved only on this device and in the certificate link.</p>' +
       '<label style="display:block;text-align:left;font-weight:700;margin-top:10px" for="ct-name">Your name</label><input id="ct-name" maxlength="40" autocomplete="name" value="' + esc(nm) + '" style="width:100%;font-size:17px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);margin-top:6px">' +
       '<div id="ct-err" class="muted" style="min-height:20px;margin-top:6px;color:var(--down)" aria-live="polite"></div>' +
       '<div class="actions" style="margin-top:8px"><button class="btn sun" id="ct-open">Open to print or save</button><button class="btn" id="ct-share">Share link</button><button class="btn ghost" id="pw-x">Close</button></div>');
@@ -84,7 +84,7 @@
     var check = !S.pre ? '<h3>Start-of-course check</h3><p>21 questions across every topic, before you start. Your teacher can compare it with your end-of-course check to see how much you grew.</p><button class="btn" id="w-pre">Take the start check</button>'
       : '<h3>End-of-course check</h3><p>Start check: <b>' + S.pre.pct + '%</b>' + (S.post ? ' · End check: <b>' + S.post.pct + '%</b> (' + (S.post.pct - S.pre.pct >= 0 ? '+' : '') + (S.post.pct - S.pre.pct) + ' points)' : '') + '. Take this when your teacher says the course is wrapping up.</p><button class="btn" id="w-post">' + (S.post ? 'Retake the end check' : 'Take the end check') + '</button>';
     st.innerHTML = '<div class="stage"><div class="stage-top"><button class="btn ghost" id="back">← Home</button><span class="eyebrow">Test prep</span></div>' +
-      '<h2>W!SE test prep</h2><p class="lesson-text" style="font-size:16px">Practice for your school\u2019s money test. Get your readiness above the ' + PASS + '% line.</p><details class="w-about" style="margin:4px 0 0"><summary style="cursor:pointer;font-weight:700;color:var(--accent)">About the test</summary><p class="lesson-text" style="font-size:15px;margin-top:8px">Many schools give students a financial literacy test, such as the W!SE Financial Literacy Certification Test. Bullsburg helps you practice for it with original questions on income, money management, banking, credit, saving and investing, insurance and big life purchases. The real test is given by your school, not by Bullsburg. A passing score is usually ' + PASS + '%, so practice here until your readiness is comfortably above the line.</p></details>' + sponsor() +
+      '<h2>Finance test prep</h2><p class="lesson-text" style="font-size:16px">Practice for your school\u2019s money test. Get your readiness above the ' + PASS + '% line.</p><details class="w-about" style="margin:4px 0 0"><summary style="cursor:pointer;font-weight:700;color:var(--accent)">About the test</summary><p class="lesson-text" style="font-size:15px;margin-top:8px">Many schools give students a financial literacy test, such as the W!SE Financial Literacy Certification Test. Bullsburg helps you practice for it with original questions on income, money management, banking, credit, saving and investing, insurance and big life purchases. The real test is given by your school, not by Bullsburg. A passing score is usually ' + PASS + '%, so practice here until your readiness is comfortably above the line.</p></details>' + sponsor() +
       '<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">Your readiness</h3><b style="font-size:30px;font-family:var(--f-display)">' + r + '%</b></div>' +
       '<div class="ready" role="img" aria-label="Readiness ' + r + ' percent; passing is ' + PASS + ' percent"><i style="width:' + r + '%"></i><em title="Passing score"></em></div><small class="muted">The line marks the ' + PASS + '% passing score. ' + readyMsg(r) + '</small>' +
       (bt >= 0 ? '<p style="margin:8px 0 0">Best practice test: <b>' + bt + '%</b>' + (bt >= PASS ? ' ✓ passing' : '') + '</p>' : '') + '</div>' + predictCard() + certCard() +
@@ -113,7 +113,7 @@
   function ask() {
     var st = stage(), q = R.qs[R.i], n = R.qs.length; if (!q) return done();
     var order = shuffle(q.o.map(function (t, k) { return { t: t, k: k }; }));
-    st.innerHTML = '<div class="stage"><div class="stage-top"><button class="btn ghost" id="back">← W!SE prep</button><span class="eyebrow">' + TITLES[R.kind] + (R.topic ? ' · ' + esc(R.topic.name) : '') + '</span></div>' +
+    st.innerHTML = '<div class="stage"><div class="stage-top"><button class="btn ghost" id="back">← Test prep</button><span class="eyebrow">' + TITLES[R.kind] + (R.topic ? ' · ' + esc(R.topic.name) : '') + '</span></div>' +
       '<div class="quiz card" id="quiz"><div class="qhead"><span class="eyebrow">Question ' + (R.i + 1) + ' of ' + n + '</span><span class="mono muted" style="font-size:12px">' + esc((byId(q.tid) || {}).name || '') + '</span></div>' +
       '<div class="qprog"><i style="width:' + (R.i / n * 100) + '%"></i></div><div class="qcard"><div class="q">' + q.q + '</div><div class="opts">' +
       order.map(function (x, j) { return '<button class="opt" data-k="' + x.k + '"><span class="k">' + 'ABCD'[j] + '</span>' + x.t + '</button>'; }).join('') + '</div><div id="why"></div></div></div></div>';
@@ -142,15 +142,15 @@
       return '<div class="wtopic' + (p < PASS ? ' weak' : '') + '"><div><b>' + esc(t.name) + '</b></div><span class="mono">' + b[0] + ' / ' + b[1] + '</span><div class="bar"><i style="width:' + p + '%"></i></div></div>'; }).join('');
     var miss = R.ans.filter(function (a) { return !a.ok; });
     var growth = R.kind === 'post' && S.pre ? '<p>Start check: <b>' + S.pre.pct + '%</b> → End check: <b>' + pct + '%</b>. That’s <b>' + (pct - S.pre.pct >= 0 ? '+' : '') + (pct - S.pre.pct) + ' points</b>.</p>' : '';
-    st.innerHTML = '<div class="stage"><div class="stage-top"><button class="btn ghost" id="back">← W!SE prep</button><span class="eyebrow">' + TITLES[R.kind] + ' results</span></div>' +
+    st.innerHTML = '<div class="stage"><div class="stage-top"><button class="btn ghost" id="back">← Test prep</button><span class="eyebrow">' + TITLES[R.kind] + ' results</span></div>' +
       '<div class="card"><h2 style="margin:0">' + right + ' of ' + n + ' right · ' + pct + '%</h2>' +
       (R.kind === 'full' ? '<p>' + (pct >= PASS ? '✓ That would pass the ' + PASS + '% line. Nice work. <button class="btn sun" id="w-cert2" style="margin-left:6px">🏅 Get my certificate</button>' : 'The passing line is ' + PASS + '%. Practice the red topics below and try again.') + '</p>' : '') +
       (R.kind === 'pre' ? '<p>This is your starting point. Your teacher can see it, and you’ll take an end-of-course check later to see how much you’ve grown.</p>' : '') + growth +
-      '<p class="muted">Your W!SE readiness is now <b>' + readiness() + '%</b>.</p></div>' +
+      '<p class="muted">Your test readiness is now <b>' + readiness() + '%</b>.</p></div>' +
       '<div class="card" style="margin-top:12px"><h3>By topic</h3>' + rows + '</div>' +
       (R.test && miss.length ? '<div class="card" style="margin-top:12px"><h3>Explain my mistakes (' + miss.length + ')</h3>' + miss.map(function (a) {
         return '<div class="miss"><div>' + a.q.q + '</div><div class="y">Your answer: ' + a.pick + '</div><div class="a">Right answer: ' + a.q.o[0] + '</div><div class="muted">' + a.q.why + '</div>' + lesson(a.q.sid) + '</div>'; }).join('') + '</div>' : '') +
-      '<div class="row" style="margin-top:14px"><button class="btn sun" id="w-again">Practice my weak spots</button><button class="btn ghost" id="w-home">Back to W!SE prep</button></div></div>';
+      '<div class="row" style="margin-top:14px"><button class="btn sun" id="w-again">Practice my weak spots</button><button class="btn ghost" id="w-home">Back to test prep</button></div></div>';
     $('#back').onclick = home; $('#w-home').onclick = home; $('#w-again').onclick = function () { run('smart', drawSmart(SMART_N)); };
     if ($('#w-cert2')) $('#w-cert2').onclick = cert;
     if (R.test && pct >= PASS) confetti();
@@ -177,7 +177,7 @@
     var lines = ['Hi! Here’s what I did on Bullsburg this week:'];
     lines.push(recent.length ? '• I finished ' + recent.length + ' lesson' + (recent.length === 1 ? '' : 's') + ': ' + recent.slice(-4).map(function (s) { return s.title; }).join(', ') + '.' : '• I kept practicing and reviewing.');
     lines.push('• I’ve cleared ' + (d.cleared || 0) + ' of ' + (d.total || STAGES.length) + ' stages and I’m level ' + (d.lvl || 1) + '.');
-    var r = readiness(); if (r) lines.push('• My W!SE financial literacy test readiness is ' + r + '% (70% passes).');
+    var r = readiness(); if (r) lines.push('• My financial literacy test readiness is ' + r + '% (70% passes).');
     lines.push('', 'Ask ' + nm + ': ' + (TALK[last.world] || TALK[1]), '', 'This week’s family challenge: ' + window.TT_familyChallenge(), '', 'Can you pass my money quiz? 5 questions, 2 minutes: ' + ((window.TT_SITE || 'https://bullsburg.com') + '/quiz.html'), '', 'Bullsburg is a money and investing game for teens. Parent guide: ' + ((window.TT_SITE || 'https://bullsburg.com') + '/parents.html'));
     var text = lines.join('\n');
     pwShow('<div class="eyebrow">For your family</div><h2 id="pw-title">Send a note home</h2><p style="margin-top:6px" class="muted">Share what you learned this week and a question to talk about at dinner.</p>' +

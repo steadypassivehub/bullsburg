@@ -111,7 +111,7 @@
         ? `<label class="lv-f">Rounds<select id="lvo-n"><option>4</option><option selected>6</option><option>8</option></select></label>
            <label class="lv-f">Time to trade each round<select id="lvo-s"><option value="60">1 minute</option><option value="90" selected>1½ minutes</option><option value="120">2 minutes</option></select></label>
            <label class="lv-f">Starting cash<select id="lvo-c"><option value="10000" selected>$10,000</option><option value="1000">$1,000</option></select></label>`
-        : `<label class="lv-f">Topic<select id="lvo-t"><option value="">All W!SE topics (mixed)</option>${topics.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></label>
+        : `<label class="lv-f">Topic<select id="lvo-t"><option value="">All test prep topics (mixed)</option>${topics.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></label>
            <label class="lv-f">Questions<select id="lvo-n"><option>5</option><option selected>10</option><option>15</option></select></label>
            <label class="lv-f">Time per question<select id="lvo-s"><option value="15">15 seconds</option><option value="20" selected>20 seconds</option><option value="30">30 seconds</option></select></label>`}
         <label class="lv-f">Play as<select id="lvo-tm"><option value="0">Individuals</option><option value="2">2 teams</option><option value="3">3 teams</option><option value="4">4 teams</option><option value="5">5 teams</option><option value="6">6 teams</option></select></label></div>
@@ -128,7 +128,7 @@
         const tid = el.querySelector('#lvo-t').value, pick = tid ? topics.filter(t => t.id === tid) : topics;
         let pool = []; pick.forEach(t => t.stages.forEach(id => { if (BYID[id]) pool = pool.concat(bankOf(id)); }));
         H.qs = drawQs(pool, H.n).map(q => { const o = shuffle(q.o.map((t, k) => ({ t: plain(t), k }))); return { q: plain(q.q), o: o.map(x => x.t), right: o.findIndex(x => x.k === 0), why: plain(q.why) }; });
-        H.n = H.qs.length; H.topic = tid ? (topics.find(t => t.id === tid) || {}).name : 'All W!SE topics';
+        H.n = H.qs.length; H.topic = tid ? (topics.find(t => t.id === tid) || {}).name : 'All test prep topics';
         if (!H.n) { b.disabled = false; b.textContent = 'Open the lobby'; el.querySelector('#lvo-err').textContent = 'No questions found for that topic.'; return; }
         pub = { rounds: H.n, secs: H.secs, topic: H.topic };
       }

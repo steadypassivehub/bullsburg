@@ -236,7 +236,7 @@
         h += '<h3 style="margin-top:10px">' + esc(b.class || 'Your class') + '</h3>' + board(top, [function (r) { return esc(r.name) + (r.me ? ' (you)' : ''); }, function (r) { return r.xp.toLocaleString('en-US') + ' XP'; }, function (r) { return r.cleared + ' stages'; }]); }
       else h += '<p style="margin-top:10px">Your teacher has the class league turned off.</p>';
       var t = b.tournament;
-      if (t) h += '<h3 style="margin-top:14px">🏆 ' + esc(t.name) + '</h3><p class="muted" style="margin:0 0 6px">Schools in your division, ranked by average W!SE readiness. Ends ' + esc(t.ends_on) + '.</p>' +
+      if (t) h += '<h3 style="margin-top:14px">🏆 ' + esc(t.name) + '</h3><p class="muted" style="margin:0 0 6px">Schools in your division, ranked by average test readiness. Ends ' + esc(t.ends_on) + '.</p>' +
         (t.rows.length ? board(t.rows, [function (r) { return esc(r.school) + (r.me ? ' (your school)' : ''); }, function (r) { return (r.ready == null ? '–' : r.ready + '%') + ' ready'; }, function (r) { return r.students + ' players'; }]) : '<p class="muted">Scores show once each school has 3 players.</p>');
       el.innerHTML = h || '<p>No leagues yet.</p>';
     }).catch(function (e) { var el = $('#lg-body'); if (el) el.innerHTML = '<p class="err">' + friendly(e) + '</p>'; });
