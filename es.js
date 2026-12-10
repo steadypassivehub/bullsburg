@@ -980,6 +980,7 @@ Object.assign(ES, {
 "Warm-up guesses vs. after the lesson:": "Calentamiento vs. después de la lección:",
 "Family challenge": "Reto en familia",
 "A 15-minute activity to do together at home. No need to share private numbers with anyone.": "Una actividad de 15 minutos para hacer juntos en casa. No hace falta compartir números privados con nadie.",
+"Grown-ups: get a new family challenge every week by email at bullsburg.com/parents.html": "Adultos: reciban un nuevo reto familiar cada semana por correo en bullsburg.com/parents.html",
 "Pick a company your family buys from, like a store or a snack brand. Look up its stock symbol together and check the price each day for a week. What news moved it?": "Elijan una empresa a la que su familia le compra, como una tienda o una marca de botanas. Busquen juntos su símbolo en la bolsa y revisen el precio cada día durante una semana. ¿Qué noticias lo movieron?",
 "Talk about a time you paid a little now to lock in something later, like a deposit or a reservation. How is that like buying an option?": "Hablen de una vez que pagaron un poco ahora para asegurar algo después, como un depósito o una reservación. ¿En qué se parece a comprar una opción?",
 "List three things that lose value as time passes, like milk, a coupon or a concert ticket. Talk about why time matters for options too.": "Hagan una lista de tres cosas que pierden valor con el tiempo, como la leche, un cupón o un boleto de concierto. Hablen de por qué el tiempo también importa en las opciones.",
