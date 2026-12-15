@@ -29,18 +29,18 @@
     var answered = TOP.reduce(function (s, t) { return s + (wq()[t.id] || []).length; }, 0); if (answered < 20) return { need: 20 - answered };
     var r = readiness(), tests = (S.wt || []).slice(-3).map(function (x) { return x.pct; }), cov = TOP.filter(function (t) { return (wq()[t.id] || []).length >= 8; }).length / (TOP.length || 1);
     var fresh = (S.wt || []).slice(-3).map(function (x) { return x.fresh == null ? .5 : x.fresh; }), fr = fresh.length ? fresh.reduce(function (s, x) { return s + x; }, 0) / fresh.length : 0;
-    var pred, sd; if (tests.length) { var tw = .45 + .25 * fr; pred = tw * tests.reduce(function (s, x) { return s + x; }, 0) / tests.length + (1 - tw) * r; sd = tests.length > 1 ? 7 : 9; }
+    var pred, sd; if (tests.length) { var tw = .45 + .25 * fr; pred = tw * tests.reduce(function (s, x) { return s + x; }, 0) / tests.length + (1 - tw) * r; sd = tests.length >= 3 ? 5 : tests.length === 2 ? 6 : 8; }
     else { pred = r; sd = 15 - 6 * cov; }
     var z = (pred - PASS + .5) / sd, t = 1 / (1 + .3275911 * Math.abs(z) / Math.SQRT2), e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-z * z / 2);
     var p = Math.round(100 * (z >= 0 ? .5 * (1 + e) : .5 * (1 - e))); p = Math.max(3, Math.min(97, p));
-    var lo = Math.max(0, Math.round(pred - 1.28 * sd)), hi = Math.min(100, Math.round(pred + 1.28 * sd));
+    var lo = Math.max(0, Math.round(pred - .84 * sd)), hi = Math.min(100, Math.round(pred + .84 * sd));   // most likely range (60%); it narrows with each full practice test
     return { pct: p, score: Math.round(pred), lo: lo, hi: hi, sure: tests.length >= 2 && cov >= .75, label: p >= 85 ? 'Very likely to pass' : p >= 65 ? 'Likely to pass' : p >= 40 ? 'Could go either way' : 'Not ready yet' };
   }
   function predictCard() { if (!S.full) return '<div class="card" style="margin-top:10px"><b>🔑 Pass predictor and certificate</b><p class="muted" style="margin:6px 0 0">See your chance of passing a finance test like W!SE and earn a printable certificate with the full game.</p></div>'; var P = predict();
     if (P.need) return '<div class="card" style="margin-top:12px"><h3 style="margin:0">Pass predictor</h3><p class="muted" style="margin:6px 0 0">Answer ' + P.need + ' more test prep question' + (P.need === 1 ? '' : 's') + ' to see your chance of passing.</p></div>';
     var col = P.pct >= 65 ? 'var(--up)' : P.pct >= 40 ? 'var(--sun)' : 'var(--down)';
     return '<div class="card" style="margin-top:12px" id="w-pred"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Pass predictor</h3><b style="font-size:20px;color:' + col + '">' + P.label + '</b></div>' +
-      '<p style="margin:8px 0 0">If you took the real test today, we estimate about ' + (/^(8|11|18)/.test(String(P.pct)) ? 'an' : 'a') + ' <b>' + P.pct + '% chance</b> of passing, with a likely score between <b>' + P.lo + '% and ' + P.hi + '%</b> (passing is ' + PASS + '%).</p>' +
+      '<p style="margin:8px 0 0">If you took the real test today, we estimate about ' + (/^(8|11|18)/.test(String(P.pct)) ? 'an' : 'a') + ' <b>' + P.pct + '% chance</b> of passing, with a most likely score between <b>' + P.lo + '% and ' + P.hi + '%</b> (passing is ' + PASS + '%).</p>' +
       '<small class="muted">' + (P.sure ? 'Based on your recent full practice tests and every topic.' : 'This gets more accurate as you practice every topic and take full practice tests.') + ' It’s an estimate from practice, not a guarantee.</small></div>'; }
   function certCard() { var bt = bestTest(); if (!S.full || bt < PASS) return '';
     return '<div class="card cert-card" style="margin-top:12px;border-color:var(--accent)"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:34px" aria-hidden="true">🏅</div><div style="flex:1;min-width:200px"><h3 style="margin:0">You earned a practice certificate!</h3><p style="margin:4px 0 0">You scored ' + bt + '% on a full practice test. Print it or share it with your teacher or family. It celebrates your practice; it isn’t an official certification.</p></div><button class="btn sun" id="w-cert">Get my certificate</button></div></div>'; }
