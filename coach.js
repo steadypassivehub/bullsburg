@@ -56,18 +56,71 @@
     settings: ['Need help? Tap me anytime.', '¿Necesitas ayuda? Tócame cuando quieras.']
   };
   var bar = document.createElement('div'); bar.id = 'bixbar'; bar.className = 'coach coach-sm'; bar.setAttribute('role', 'status'); bar.setAttribute('aria-live', 'polite');
-  bar.innerHTML = '<button type="button" class="coach-face" aria-label="' + (ES ? 'Ayuda de Bix' : 'Help from Bix') + '">' + BIX + '</button><div class="coach-say"><b>Bix</b><p></p></div>';
+  bar.innerHTML = '<button type="button" class="coach-face" aria-label="' + (ES ? 'Ayuda de Bix' : 'Help from Bix') + '">' + BIX + '</button><div class="coach-say"><b>Bix</b><p></p><div class="coach-acts" hidden><button type="button" class="btn sun coach-go"></button><button type="button" class="btn ghost coach-later">' + (ES ? 'Ahora no' : 'Not now') + '</button></div></div>';
   var main = document.querySelector('main.wrap'); if (main) main.prepend(bar);
   var barP = bar.querySelector('p');
+  // ---------- Bix's plan: the teacher pack's 18-week order, by progress (stages cleared), not by clock ----------
+  // Lessons stay the backbone; at set points Bix sends players to Life After 18, the Practice Market, Test Prep and review.
+  var bixCss = document.createElement('style'); bixCss.textContent = '#bixbar .coach-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#bixbar .coach-acts[hidden]{display:none}#bixbar .coach-acts .btn{padding:8px 14px;font-size:14px;min-height:0}'; document.head.appendChild(bixCss);
+  var acts = bar.querySelector('.coach-acts'), goBtn = bar.querySelector('.coach-go'), laterBtn = bar.querySelector('.coach-later'), STEP = null;
+  // (inside this file L() is the language picker, so stages come from the game's TRACK and BYID lists)
+  function allStages() { try { return TRACK.invest.concat(TRACK.money).map(function (id) { return BYID[id]; }).filter(Boolean); } catch (e) { return []; } }
+  function stagesOf(w) { return allStages().filter(function (x) { return x.world === w; }); }
+  function bossDone(w) { var b = stagesOf(w).filter(function (x) { return x.boss; })[0]; return !!(b && S.stars && S.stars[b.id]); }
+  function doneIn(w) { return stagesOf(w).filter(function (x) { return S.stars && S.stars[x.id]; }).length; }
+  function firstOf(w) { var f = stagesOf(w)[0]; return f && f.id; }
+  function canPlay(id) { try { return !!id && !paid(id); } catch (e) { return false; } }
+  function full() { return !!(S.full || S.sch); }
+  function lifeRuns() { return (S.life && (S.life.runs || 1)) || 0; }
+  function tests() { return (S.wt || []).length; }
+  function topicTries(t) { return ((S.wq || {})[t] || []).length; }
+  function marketTried() { try { var m = S.mkt; return !!(m && (Object.keys(m.hold || {}).length || (m.day || 0) > (m.startDay || 0))); } catch (e) { return false; } }
+  function dueN() { try { return typeof srDue === 'function' ? srDue().length : 0; } catch (e) { return 0; } }
+  function today() { try { return dayKey(); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function snoozed(id) { var z = seen().later || {}; return z[id] === today(); }
+  function setTrack(t) { try { S.trk = t; save(); } catch (e) {} }
+  function openLife() { if (typeof window.TT_openLife === 'function') window.TT_openLife(); }
+  function openWise() { if (typeof window.TT_openWise === 'function') window.TT_openWise(); }
+  var PLAN = [
+    { id: 'review', when: function () { return Object.keys(S.stars || {}).length >= 3 && dueN() >= 8; },
+      say: function () { var n = dueN(); return ['You have ' + n + ' questions ready to review. A quick review now helps you remember them on test day!', 'Tienes ' + n + ' preguntas para repasar. ¡Un repaso rápido ahora te ayuda a recordarlas el día del examen!']; },
+      btn: ['Review now', 'Repasar'], go: function () { try { startReview(); } catch (e) {} } },
+    { id: 'life1', when: function () { return bossDone(6) && !lifeRuns(); },
+      say: function () { return ['You know how paychecks work now. Try Life After 18: pick a job and live your first month on your own, with pretend money!', 'Ya sabes cómo funciona un cheque de pago. Prueba La vida después de los 18: elige un trabajo y vive tu primer mes, ¡con dinero de mentira!']; },
+      btn: ['Try Life After 18', 'Probar'], go: openLife },
+    { id: 'stocks', when: function () { return (bossDone(8) || (!full() && bossDone(6))) && !doneIn(1) && canPlay(firstOf(1)); },
+      say: function () { return ['Next on your path: Stock Street! Learn what a stock is and how companies grow.', 'Lo siguiente en tu camino: ¡Stock Street! Aprende qué es una acción y cómo crecen las empresas.']; },
+      btn: ['Start Stock Street', 'Empezar'], go: function () { setTrack('invest'); openStage(firstOf(1)); } },
+    { id: 'market', when: function () { return doneIn(1) >= 1 && !marketTried(); },
+      say: function () { return ['Practice Market time! Buy a few shares with your $10,000 of pretend money, then tap Next day to see what happens.', '¡Hora del Mercado de práctica! Compra unas acciones con tus $10,000 de mentira y toca Next day para ver qué pasa.']; },
+      btn: ['Open the market', 'Abrir el mercado'], go: function () { go('market'); } },
+    { id: 'wise1', when: function () { return bossDone(1) && full() && !tests() && topicTries('investing') < 5; },
+      say: function () { return ['Checkpoint! Practice the Saving and investing topic in Test Prep, then try your first practice test.', '¡Punto de control! Practica el tema Ahorro e inversión en la preparación para el examen y luego intenta tu primera prueba de práctica.']; },
+      btn: ['Open Test Prep', 'Abrir'], go: openWise },
+    { id: 'credit', when: function () { return bossDone(1) && bossDone(8) && !doneIn(9) && canPlay(firstOf(9)); },
+      say: function () { return ['Back to Money Skills: Credit Canyon is next. Learn how credit cards, scores and loans really work.', 'De vuelta a Habilidades de dinero: sigue Credit Canyon. Aprende cómo funcionan las tarjetas de crédito, el puntaje y los préstamos.']; },
+      btn: ['Go to Credit Canyon', 'Ir'], go: function () { setTrack('money'); openStage(firstOf(9)); } },
+    { id: 'life2', when: function () { return bossDone(9) && full() && lifeRuns() < 2; },
+      say: function () { return ['You beat the Debt Dragon! Play Life After 18 again and watch how credit cards and loans change your year.', '¡Venciste al Dragón de la Deuda! Juega otra vez La vida después de los 18 y mira cómo las tarjetas y préstamos cambian tu año.']; },
+      btn: ['Play Life After 18', 'Jugar'], go: openLife },
+    { id: 'wise2', when: function () { return bossDone(11) && full() && tests() < 2; },
+      say: function () { return ['You finished Money Skills! Take a full practice test to see if you are ready for your finance test.', '¡Terminaste Habilidades de dinero! Haz una prueba de práctica completa para ver si estás listo para tu examen de finanzas.']; },
+      btn: ['Take a practice test', 'Hacer la prueba'], go: openWise }
+  ];
+  function planStep() { if (S.teacher) return null; for (var i = 0; i < PLAN.length; i++) { var p = PLAN[i]; try { if (!snoozed(p.id) && p.when()) return p; } catch (e) {} } return null; }
+  function hideActs() { STEP = null; acts.hidden = true; }
+  goBtn.onclick = function () { var p = STEP; hideActs(); if (p) { try { window.TT_track && window.TT_track('bix_' + p.id); } catch (e) {} p.go(); } };
+  laterBtn.onclick = function () { if (STEP) { var z = seen().later = seen().later || {}; z[STEP.id] = today(); try { save(); } catch (e) {} } hideActs(); say(homeLine()); };
+  window.TT_bixPlan = function () { var p = planStep(); return p && p.id; };
   function homeLine() { var nx = document.getElementById('continue'), lab = nx ? nx.textContent.replace(/^[^:]*:\s*/, '').trim().replace(/[?¿]+$/, '') : '';
     return lab ? T2('Ready for ' + lab + '? Tap the green button!', '¿Listo para ' + lab + '? ¡Toca el botón verde!') : T2('Pick a track below and let’s go!', '¡Elige una ruta abajo y vamos!'); }
   function say(t) { if (barP.textContent !== t) { barP.textContent = t; bar.classList.remove('bix-pop'); void bar.offsetWidth; bar.classList.add('bix-pop'); } }
   function show(id, force) {
     cur = id;
     var long = TIPS[id] && (force || !seen()[id]);
-    if (long) { say(L(TIPS[id])); seen()[id] = 1; try { save(); } catch (e) {} return; }
-    if (id === 'map' || id === 'first') return say(homeLine());
-    say(SHORT[id] ? L(SHORT[id]) : homeLine());
+    if (long) { hideActs(); say(L(TIPS[id])); seen()[id] = 1; try { save(); } catch (e) {} return; }
+    if (id === 'map' || id === 'first') { var p = planStep(); if (p) { STEP = p; goBtn.textContent = L(p.btn); acts.hidden = false; return say(L(p.say())); } hideActs(); return say(homeLine()); }
+    hideActs(); say(SHORT[id] ? L(SHORT[id]) : homeLine());
   }
   bar.querySelector('.coach-face').onclick = function () { if (TIPS[cur]) say(L(TIPS[cur])); else if (SHORT[cur]) say(L(SHORT[cur])); };
   var T2 = function (en, es) { return ES ? es : en; };
