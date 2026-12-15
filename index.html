@@ -296,6 +296,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .ob-main b { font-size: 19px; }
 .ob-or { margin: 16px 0 8px; }
 .ob-alt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.qw-top { display: flex; gap: 12px; align-items: center; } .qw-bix { flex: 0 0 64px; width: 64px; height: 64px; } .qw-bix svg { width: 64px; height: 64px; }
+.qw-opt { grid-template-columns: 40px 1fr; } .qw-opt b { align-self: center; } .qw-opt span { grid-row: auto; }
+.qw-yes { border-color: #2E9E5B !important; background: color-mix(in srgb, #2E9E5B 18%, transparent) !important; } .qw-no { opacity: .55; }
+.qw-say { min-height: 22px; margin: 12px 0 0; font-size: 15px; } #qw-more { display: block; margin: 10px auto 0; }
 .ob-mini { grid-template-columns: 1fr; text-align: center; justify-items: center; row-gap: 4px; padding: 10px 6px; }
 .ob-mini span { grid-row: auto; font-size: 24px; } .ob-mini b { font-size: 14px; line-height: 1.2; }
 .linkish { font: inherit; font-size: 13px; background: none; border: 0; color: var(--muted, #A9BCB2); text-decoration: underline; cursor: pointer; padding: 6px; }
@@ -963,7 +967,7 @@ body.focus > footer{display:none}
     <p style="max-width:70ch">For learning only. Companies, prices and news are pretend. Not financial advice. Real investing has real risk.</p>
     <details class="foot-more"><summary>⚙️ <span>Settings &amp; more</span></summary>
     <div class="row"><label class="chk"><input type="checkbox" id="teacher"> Teacher mode (unlock free stages)</label><button class="btn ghost" id="restore" style="font-size:13px;padding:7px 12px">Restore purchase</button><a href="privacy.html" style="font-size:13px;color:var(--muted);font-weight:700">Privacy policy</a><button class="btn ghost" id="managesub" style="font-size:13px;padding:7px 12px">Manage subscription</button><button class="btn ghost" id="resetall" style="font-size:13px;padding:7px 12px">Reset progress</button></div>
-    <div class="row" id="extras" style="justify-content:flex-start;gap:8px;width:100%"><button class="btn ghost" id="student-btn" style="font-size:13px;padding:7px 12px">🎓 I'm a student</button><button class="btn ghost" id="invite-btn" style="font-size:13px;padding:7px 12px">🎁 Invite a friend</button><a class="btn ghost" id="parents-link" href="parents.html" target="_blank" rel="noopener" style="font-size:13px;padding:7px 12px;text-decoration:none">For parents</a><a class="btn ghost" href="teacher.html" id="teacher-link" target="_blank" rel="noopener" style="font-size:13px;padding:7px 12px;text-decoration:none">For teachers</a></div>
+    <div class="row" id="extras" style="justify-content:flex-start;gap:8px;width:100%"><button class="btn ghost" id="student-btn" style="font-size:13px;padding:7px 12px">🎓 I'm a student</button><button class="btn ghost" id="invite-btn" style="font-size:13px;padding:7px 12px">🎁 Invite a friend</button><a class="btn ghost" id="parents-link" href="parents.html#weekly" target="_blank" rel="noopener" style="font-size:13px;padding:7px 12px;text-decoration:none">For parents</a><a class="btn ghost" href="teacher.html" id="teacher-link" target="_blank" rel="noopener" style="font-size:13px;padding:7px 12px;text-decoration:none">For teachers</a></div>
     </details>
   </div>
 </footer>
@@ -1842,7 +1846,7 @@ function finishStage() { const s = BYID[Q.id]; const stars = Q.boss ? Q.hearts :
   if (Q.boss && first) setTimeout(confetti, 300);
   if (s.final) { mission('m15'); graduation(stars); }
   try { if (window.TT_onStageClear) window.TT_onStageClear(Q.id, !!Q.boss, first); } catch (e) {}
-  if (first) { if (Q.id === 's1' || Q.id === TRACK.money[0]) track('stage1'); if (STAGES.filter(id => S.stars[id]).length === 3) { track('stage3'); setTimeout(() => softPaywall('stage3'), 1600); } if (Q.boss && Q.hearts) { track('boss1'); setTimeout(() => softPaywall('boss'), 2200); } }
+  if (first) { if (Q.id === 's1' || Q.id === TRACK.money[0]) track('stage1'); if (STAGES.filter(id => S.stars[id]).length === 3) { track('stage3'); } if (Q.boss && Q.hearts) { track('boss1'); setTimeout(() => softPaywall('boss'), 2200); } }
   if (!Q.boss && typeof TEACH !== 'undefined' && TEACH[Q.id]) tbShow(Q.id);
   hud(); const gl = $('#golab'); if (gl) gl.onclick = () => go(s.unlock); const ns = $('#nexts'); if (ns) ns.onclick = () => openStage(nextId); $('#tomap2').onclick = () => showMap(); }
 /* ---- Teach it back (1.8): the student explains the lesson in their own words. Checked on this device only;
@@ -2633,16 +2637,44 @@ async function shareCard() { const d = reportData(), W = 1080, H = 1350, cv = do
 /* ================= anonymous funnel counts =================
    Sends only an event name, the platform and today's date. No name, no id, nothing about the player. Each event is sent once per device. */
 const TRACK_OK = ['install', 'upgrade', 'goal_invest', 'goal_money', 'goal_life', 'kid', 'adult', 'stage1', 'stage3', 'boss1', 'trade1', 'chart_lesson', 'market_lesson',
-  'life_start', 'life_trial_end', 'pw_view', 'pw_buy_tap', 'sub', 'dq', 'd1', 'd7', 'd30', 'teach', 'teach_ai'];
-function track(e) { try { if (TRACK_OK.indexOf(e) < 0) return; S.fx = S.fx || {}; if (S.fx[e]) return; S.fx[e] = 1; save();
+  'life_start', 'life_trial_end', 'pw_view', 'pw_buy_tap', 'sub', 'dq', 'd1', 'd7', 'd30', 'teach', 'teach_ai', 'q1', 'q1_ok'];
+/* Test devices (Bullsburg's own phones and computers) are left out of the counts: open the app once with ?test=1 (?test=0 undoes it). */
+const TEST_DEV = (() => { try { const t = new URLSearchParams(location.search).get('test'); if (t === '1') localStorage.setItem('bb.test', '1'); if (t === '0') localStorage.removeItem('bb.test'); return localStorage.getItem('bb.test') === '1'; } catch (x) { return false; } })();
+/* Where a new player came from: links carry ?src=<tag> (email, ig, fb, ary, teacher...). Only the tag is counted. */
+const SRC0 = (() => { try { const q = new URLSearchParams(location.search); return ((q.get('src') || q.get('utm_source') || '') + '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16); } catch (x) { return ''; } })();
+function track(e) { try { if (TEST_DEV) return; if (TRACK_OK.indexOf(e) < 0 && !/^(bix|src)_[a-z0-9]{1,16}$/.test(e)) return; S.fx = S.fx || {}; if (S.fx[e]) return; S.fx[e] = 1; save();
   const p = BUILD !== 'app' ? 'web' : (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? 'ios' : 'android');
   setTimeout(() => { try { if (window.TickerCloud) window.TickerCloud.rpc('track', { e, p }).catch(() => {}); } catch (x) {} }, 50); } catch (x) {} }
 window.TT_track = track;
-function trackVisit() { try { const today = dayKey(); if (!S.inst) { S.inst = today; save(); track(S.xp > 0 || Object.keys(S.stars).length ? 'upgrade' : 'install'); return; }
+function trackVisit() { try { const today = dayKey(); if (!S.inst) { S.inst = today; save(); track(S.xp > 0 || Object.keys(S.stars).length ? 'upgrade' : 'install'); if (SRC0) { S.src = SRC0; save(); track('src_' + SRC0); } return; }
   const days = Math.round((Date.parse(today) - Date.parse(S.inst)) / 86400000); if (days === 1) track('d1'); else if (days === 7) track('d7'); else if (days === 30) track('d30'); } catch (x) {} }
 function softPaywall(why) { // shown once each, at a high point, to players who don't have the full game
   if (S.full || S.teacher || (S.sch && S.sch.on)) return; S.pwm = S.pwm || {}; if (S.pwm[why]) return; S.pwm[why] = Date.now(); save(); openPaywall(); }
 function onboard() { if (S.onboarded) return; if (S.xp > 0 || Object.keys(S.stars).length) { S.onboarded = true; save(); return; }
+  if (!S.q1) return quickWin(); showGoals(); }
+/* First 30 seconds: one easy question from Bix and a win, before any menu. */
+function quickWin() { const es = S.lang === 'es', T = (a, b) => es ? b : a;
+  const opts = [[T('Spend it all today', 'Gastarlo todo hoy'), '🛍️', 0], [T('Save some, spend some', 'Ahorrar una parte y gastar otra'), '🐷', 1], [T('Lend it all to a friend', 'Prestárselo todo a un amigo'), '🤝', 0]];
+  const sch = window.TT_SB && window.TT_SB.url;
+  pwShow(`<div class="qw-top">${window.TT_bix ? '<span class="qw-bix">' + window.TT_bix + '</span>' : ''}<div><div class="eyebrow">${T('Quick question from Bix', 'Pregunta rápida de Bix')}</div><h2 id="pw-title">${T('You get $50 for your birthday. What is the smartest move?', 'Te regalan $50 de cumpleaños. ¿Qué es lo más inteligente?')}</h2></div></div>
+    <div class="ob-goals" id="qw-opts">${opts.map(o => `<button class="ob-goal qw-opt" data-ok="${o[2]}"><span aria-hidden="true">${o[1]}</span><b>${o[0]}</b></button>`).join('')}</div>
+    <p class="qw-say" id="qw-say" role="status" aria-live="polite"></p>
+    ${sch ? `<p style="margin-top:12px;text-align:center"><button class="btn ghost" id="ob-student">🎓 ${T('I have a class code', 'Tengo un código de clase')}</button></p>` : ''}`);
+  const say = $('#qw-say');
+  document.querySelectorAll('.qw-opt').forEach(b => b.onclick = () => {
+    if (b.dataset.ok !== '1') { b.classList.add('qw-no'); b.disabled = true; say.textContent = T('Not quite! Think about future you too. Try another one.', '¡Casi! Piensa también en tu yo del futuro. Prueba otra.'); return; }
+    S.q1 = 1; save(); track('q1_ok'); b.classList.add('qw-yes');
+    $('#qw-opts').querySelectorAll('button').forEach(x => x.disabled = true);
+    say.innerHTML = `<b>${T('Nice! +10 XP.', '¡Muy bien! +10 XP.')}</b> ${T('Saving some and spending some is a budget, and you just made one. Ready for your first 2-minute lesson?', 'Ahorrar una parte y gastar otra es un presupuesto, y acabas de hacer uno. ¿Listo para tu primera lección de 2 minutos?')}`;
+    const go = document.createElement('div'); go.className = 'actions';
+    go.innerHTML = `<button class="btn sun" id="qw-go">${T('Start my first lesson', 'Empezar mi primera lección')}</button><button class="linkish" id="qw-more">${T('Pick a different start', 'Elegir otro comienzo')}</button>`;
+    say.after(go); $('#qw-go').focus();
+    $('#qw-go').onclick = () => { S.onboarded = true; S.xp = (S.xp || 0) + 10; save(); track('goal_invest'); track(S.mode); hud(); pwClose(); openStage('s1'); };
+    $('#qw-more').onclick = () => { S.xp = (S.xp || 0) + 10; save(); hud(); showGoals(); }; });
+  track('q1');
+  const obs = $('#ob-student'); if (obs) obs.onclick = () => { S.mode = 'kid'; S.onboarded = true; save(); hud(); pwClose(); if (window.TT_openStudent) window.TT_openStudent(); };
+}
+function showGoals() {
   pwShow(`<div class="eyebrow">Welcome to Bullsburg</div><h2 id="pw-title">Start with a 2-minute lesson</h2>
     <div class="ob-goals"><button class="ob-goal ob-main" data-g="invest"><span aria-hidden="true">📈</span><b>Buy my first stock</b><small>Learn what a stock is in 2 minutes, then trade with pretend money</small></button></div>
     <p class="fine ob-or">Or start somewhere else:</p>

@@ -82,6 +82,9 @@
   function openLife() { if (typeof window.TT_openLife === 'function') window.TT_openLife(); }
   function openWise() { if (typeof window.TT_openWise === 'function') window.TT_openWise(); }
   var PLAN = [
+    { id: 'start', when: function () { return !Object.keys(S.stars || {}).length; },
+      say: function () { return ['Your first lesson takes about 2 minutes. Tap Start and I\u2019ll be right here to help!', 'Tu primera lecci\u00f3n toma unos 2 minutos. \u00a1Toca Empezar y yo te ayudo!']; },
+      btn: ['Start lesson 1', 'Empezar la lecci\u00f3n 1'], go: function () { openStage('s1'); } },
     { id: 'review', when: function () { return Object.keys(S.stars || {}).length >= 3 && dueN() >= 8; },
       say: function () { var n = dueN(); return ['You have ' + n + ' questions ready to review. A quick review now helps you remember them on test day!', 'Tienes ' + n + ' preguntas para repasar. ¡Un repaso rápido ahora te ayuda a recordarlas el día del examen!']; },
       btn: ['Review now', 'Repasar'], go: function () { try { startReview(); } catch (e) {} } },
