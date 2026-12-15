@@ -3,7 +3,7 @@
 // Questions are original Bullsburg items. Bullsburg is not affiliated with or endorsed by W!SE.
 (function () {
   var TOP = (typeof WISE_TOPICS !== 'undefined' ? WISE_TOPICS : []).map(function (t) { return Object.assign({}, t, { stages: t.stages.filter(function (id) { return BYID[id]; }) }); });
-  var PASS = 70, KEEP = 20, FULL_N = 6, CHECK_N = 3, SMART_N = 15, TOPIC_N = 10;
+  var PASS = 66, KEEP = 20, FULL_N = 6, CHECK_N = 3, SMART_N = 15, TOPIC_N = 10;
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var byId = function (id) { return TOP.find(function (t) { return t.id === id; }); };
   var FREE = { income: true };   // without the full game, Paycheck Plaza topics are open
@@ -11,8 +11,15 @@
 
   /* ---------- mastery and readiness ---------- */
   function wq() { if (!S.wq || typeof S.wq !== 'object') S.wq = {}; return S.wq; }
-  function record(tid, ok) { var a = wq()[tid] = (wq()[tid] || []).concat(ok ? 1 : 0); if (a.length > KEEP) a.splice(0, a.length - KEEP); }
-  function mastery(tid) { var a = wq()[tid] || []; return a.length ? Math.round(100 * a.reduce(function (s, x) { return s + x; }, 0) / a.length) : null; }
+  // Readiness engine v2 (Dec 2026): recent answers count more (older ones fade), answers given in under 2.5 seconds are
+  // treated as guesses and left out of mastery, practice tests use the questions the student has seen least and count new-question tests more,
+  // and the pass predictor shows a likely score range. The pass line is W!SE's 66% (50 questions).
+  var FADE = 0.88, FAST_MS = 2500;
+  function record(tid, ok, ms) { if (ms != null && ms < FAST_MS) { S.wqFast = (S.wqFast || 0) + 1; return; }
+    var a = wq()[tid] = (wq()[tid] || []).concat(ok ? 1 : 0); if (a.length > KEEP) a.splice(0, a.length - KEEP); }
+  function mastery(tid) { var a = wq()[tid] || []; if (!a.length) return null; var s = 0, w = 0;
+    for (var i = a.length - 1, k = 0; i >= 0; i--, k++) { var f = Math.pow(FADE, k); s += f * a[i]; w += f; } return Math.round(100 * s / w); }
+
   // A topic counts fully once you've answered 8 of its questions, so readiness can't be gamed by one lucky answer.
   function readiness() { if (!TOP.length) return 0; var s = 0;
     TOP.forEach(function (t) { var m = mastery(t.id), n = (wq()[t.id] || []).length; if (m != null) s += m * Math.min(1, n / 8); }); return Math.round(s / TOP.length); }
@@ -21,17 +28,19 @@
   function predict() {
     var answered = TOP.reduce(function (s, t) { return s + (wq()[t.id] || []).length; }, 0); if (answered < 20) return { need: 20 - answered };
     var r = readiness(), tests = (S.wt || []).slice(-3).map(function (x) { return x.pct; }), cov = TOP.filter(function (t) { return (wq()[t.id] || []).length >= 8; }).length / (TOP.length || 1);
-    var pred, sd; if (tests.length) { pred = .6 * tests.reduce(function (s, x) { return s + x; }, 0) / tests.length + .4 * r; sd = tests.length > 1 ? 7 : 9; }
+    var fresh = (S.wt || []).slice(-3).map(function (x) { return x.fresh == null ? .5 : x.fresh; }), fr = fresh.length ? fresh.reduce(function (s, x) { return s + x; }, 0) / fresh.length : 0;
+    var pred, sd; if (tests.length) { var tw = .45 + .25 * fr; pred = tw * tests.reduce(function (s, x) { return s + x; }, 0) / tests.length + (1 - tw) * r; sd = tests.length > 1 ? 7 : 9; }
     else { pred = r; sd = 15 - 6 * cov; }
     var z = (pred - PASS + .5) / sd, t = 1 / (1 + .3275911 * Math.abs(z) / Math.SQRT2), e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-z * z / 2);
     var p = Math.round(100 * (z >= 0 ? .5 * (1 + e) : .5 * (1 - e))); p = Math.max(3, Math.min(97, p));
-    return { pct: p, score: Math.round(pred), sure: tests.length >= 2 && cov >= .75, label: p >= 85 ? 'Very likely to pass' : p >= 65 ? 'Likely to pass' : p >= 40 ? 'Could go either way' : 'Not ready yet' };
+    var lo = Math.max(0, Math.round(pred - 1.28 * sd)), hi = Math.min(100, Math.round(pred + 1.28 * sd));
+    return { pct: p, score: Math.round(pred), lo: lo, hi: hi, sure: tests.length >= 2 && cov >= .75, label: p >= 85 ? 'Very likely to pass' : p >= 65 ? 'Likely to pass' : p >= 40 ? 'Could go either way' : 'Not ready yet' };
   }
   function predictCard() { if (!S.full) return '<div class="card" style="margin-top:10px"><b>🔑 Pass predictor and certificate</b><p class="muted" style="margin:6px 0 0">See your chance of passing a finance test like W!SE and earn a printable certificate with the full game.</p></div>'; var P = predict();
     if (P.need) return '<div class="card" style="margin-top:12px"><h3 style="margin:0">Pass predictor</h3><p class="muted" style="margin:6px 0 0">Answer ' + P.need + ' more test prep question' + (P.need === 1 ? '' : 's') + ' to see your chance of passing.</p></div>';
     var col = P.pct >= 65 ? 'var(--up)' : P.pct >= 40 ? 'var(--sun)' : 'var(--down)';
     return '<div class="card" style="margin-top:12px" id="w-pred"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Pass predictor</h3><b style="font-size:20px;color:' + col + '">' + P.label + '</b></div>' +
-      '<p style="margin:8px 0 0">If you took the real test today, we estimate about ' + (/^(8|11|18)/.test(String(P.pct)) ? 'an' : 'a') + ' <b>' + P.pct + '% chance</b> of passing, with a likely score near <b>' + P.score + '%</b>.</p>' +
+      '<p style="margin:8px 0 0">If you took the real test today, we estimate about ' + (/^(8|11|18)/.test(String(P.pct)) ? 'an' : 'a') + ' <b>' + P.pct + '% chance</b> of passing, with a likely score between <b>' + P.lo + '% and ' + P.hi + '%</b> (passing is ' + PASS + '%).</p>' +
       '<small class="muted">' + (P.sure ? 'Based on your recent full practice tests and every topic.' : 'This gets more accurate as you practice every topic and take full practice tests.') + ' It’s an estimate from practice, not a guarantee.</small></div>'; }
   function certCard() { var bt = bestTest(); if (!S.full || bt < PASS) return '';
     return '<div class="card cert-card" style="margin-top:12px;border-color:var(--accent)"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:34px" aria-hidden="true">🏅</div><div style="flex:1;min-width:200px"><h3 style="margin:0">You earned a practice certificate!</h3><p style="margin:4px 0 0">You scored ' + bt + '% on a full practice test. Print it or share it with your teacher or family. It celebrates your practice; it isn’t an official certification.</p></div><button class="btn sun" id="w-cert">Get my certificate</button></div></div>'; }
@@ -62,7 +71,10 @@
   /* ---------- drawing questions ---------- */
   function poolOf(t) { return t.stages.reduce(function (a, id) { return a.concat(bankOf(id)); }, []); }
   function drawTopic(t, n) { return drawQs(poolOf(t), n).map(function (q) { q.tid = t.id; q.sid = String(q.key).split(':')[0]; return q; }); }
-  function drawMixed(per) { return shuffle(TOP.reduce(function (a, t) { return a.concat(drawTopic(t, per)); }, [])); }
+  function drawMixed(per) { return shuffle(TOP.reduce(function (a, t) { return a.concat(drawFresh(t, per)); }, [])); }
+  // Practice tests draw the questions this student has seen least (drawQs), and record how many were brand new,
+  // so a test full of remembered answers counts less in the pass predictor.
+  function drawFresh(t, n) { return drawQs(poolOf(t), n).map(function (q) { q.tid = t.id; q.sid = String(q.key).split(':')[0]; q.fresh = !((S.ql && S.ql[q.key]) || [0])[0]; return q; }); }
   function drawSmart(n) { // more questions from the topics you're weakest in
     var w = TOP.filter(function (t) { return open(t.id); }).map(function (t) { var m = mastery(t.id); return { t: t, w: m == null ? 70 : Math.max(10, 100 - m) }; });
     var sum = w.reduce(function (s, x) { return s + x.w; }, 0), out = [];
@@ -112,7 +124,7 @@
     return '<details><summary>Review the lesson: ' + esc(s.title) + '</summary><div class="lesson-text" style="font-size:15px">' + (S.mode === 'kid' ? s.kid : s.adult) + '</div></details>'; }
   function ask() {
     var st = stage(), q = R.qs[R.i], n = R.qs.length; if (!q) return done();
-    var order = shuffle(q.o.map(function (t, k) { return { t: t, k: k }; }));
+    var order = shuffle(q.o.map(function (t, k) { return { t: t, k: k }; })); R.qt = Date.now();
     st.innerHTML = '<div class="stage"><div class="stage-top"><button class="btn ghost" id="back">← Test prep</button><span class="eyebrow">' + TITLES[R.kind] + (R.topic ? ' · ' + esc(R.topic.name) : '') + '</span></div>' +
       '<div class="quiz card" id="quiz"><div class="qhead"><span class="eyebrow">Question ' + (R.i + 1) + ' of ' + n + '</span><span class="mono muted" style="font-size:12px">' + esc((byId(q.tid) || {}).name || '') + '</span></div>' +
       '<div class="qprog"><i style="width:' + (R.i / n * 100) + '%"></i></div><div class="qcard"><div class="q">' + q.q + '</div><div class="opts">' +
@@ -120,7 +132,7 @@
     $('#back').onclick = function () { if (R.test && R.i > 0 && !confirmLeave()) return; home(); };
     st.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () {
       var k = +b.dataset.k, ok = k === 0; st.querySelectorAll('.opt').forEach(function (o) { o.disabled = true; });
-      logQ(q, ok); record(q.tid, ok); R.ans.push({ q: q, pick: q.o[k], ok: ok }); save();
+      logQ(q, ok); record(q.tid, ok, Date.now() - (R.qt || 0)); R.ans.push({ q: q, pick: q.o[k], ok: ok }); save();
       if (R.test) { b.classList.add('picked'); R.i++; return setTimeout(ask, 180); }
       st.querySelector('.opt[data-k="0"]').classList.add('right'); if (!ok) b.classList.add('wrong');
       if (ok) addXP(5, b);
@@ -136,7 +148,7 @@
     R.ans.forEach(function (a) { var b = by[a.q.tid] = by[a.q.tid] || [0, 0]; b[1]++; if (a.ok) b[0]++; });
     var rec = { pct: pct, right: right, n: n, at: Date.now(), by: by };
     if (R.kind === 'pre') S.pre = rec; if (R.kind === 'post') S.post = rec;
-    if (R.kind === 'full') { S.wt = (S.wt || []).concat({ pct: pct, at: rec.at }).slice(-10); }
+    if (R.kind === 'full') { var fq = R.qs.filter(function (q) { return q.fresh; }).length; S.wt = (S.wt || []).concat({ pct: pct, at: rec.at, fresh: R.qs.length ? Math.round(100 * fq / R.qs.length) / 100 : 0 }).slice(-10); }
     save(); if (R.test) addXP(2 * right); markActive();
     var rows = TOP.filter(function (t) { return by[t.id]; }).map(function (t) { var b = by[t.id], p = Math.round(100 * b[0] / b[1]);
       return '<div class="wtopic' + (p < PASS ? ' weak' : '') + '"><div><b>' + esc(t.name) + '</b></div><span class="mono">' + b[0] + ' / ' + b[1] + '</span><div class="bar"><i style="width:' + p + '%"></i></div></div>'; }).join('');
@@ -177,7 +189,7 @@
     var lines = ['Hi! Here’s what I did on Bullsburg this week:'];
     lines.push(recent.length ? '• I finished ' + recent.length + ' lesson' + (recent.length === 1 ? '' : 's') + ': ' + recent.slice(-4).map(function (s) { return s.title; }).join(', ') + '.' : '• I kept practicing and reviewing.');
     lines.push('• I’ve cleared ' + (d.cleared || 0) + ' of ' + (d.total || STAGES.length) + ' stages and I’m level ' + (d.lvl || 1) + '.');
-    var r = readiness(); if (r) lines.push('• My financial literacy test readiness is ' + r + '% (70% passes).');
+    var r = readiness(); if (r) lines.push('• My financial literacy test readiness is ' + r + '% (66% passes).');
     lines.push('', 'Ask ' + nm + ': ' + (TALK[last.world] || TALK[1]), '', 'This week’s family challenge: ' + window.TT_familyChallenge(), '', 'Can you pass my money quiz? 5 questions, 2 minutes: ' + ((window.TT_SITE || 'https://bullsburg.com') + '/quiz.html'), '', 'Get a new family challenge by email every week: ' + ((window.TT_SITE || 'https://bullsburg.com') + '/parents.html#weekly'), '', 'Bullsburg is a money and investing game for teens. Parent guide: ' + ((window.TT_SITE || 'https://bullsburg.com') + '/parents.html'));
     var text = lines.join('\n');
     pwShow('<div class="eyebrow">For your family</div><h2 id="pw-title">Send a note home</h2><p style="margin-top:6px" class="muted">Share what you learned this week and a question to talk about at dinner.</p>' +

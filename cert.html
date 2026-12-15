@@ -43,7 +43,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:4.3cqw;line-heig
   var q = new URLSearchParams(location.search), esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var name = (q.get('n') || '').trim().slice(0, 40), score = parseInt(q.get('s'), 10), d = q.get('d') || '', when = new Date(d + 'T12:00:00');
   var fit = document.getElementById('fit');
-  if (!name || !(score >= 70 && score <= 100) || isNaN(when)) {
+  if (!name || !(score >= 66 && score <= 100) || isNaN(when)) {
     fit.outerHTML = '<p class="bad">This certificate link is incomplete. Open Bullsburg, go to Test Prep, and tap <b>Get my certificate</b> after passing a full practice test.</p>';
     document.getElementById('print').hidden = true; return;
   }
@@ -53,7 +53,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:4.3cqw;line-heig
     '<div class="logo"><img src="bullsburg-mark.svg" alt=""><span>BULLSBURG</span></div>' +
     '<div class="kicker">Practice achievement</div><h1>Finance Test Prep: Practice Test Passed</h1>' +
     '<div class="to">This recognizes that</div><div class="name">' + esc(name) + '</div>' +
-    '<div class="what">scored <b>' + score + '%</b> on a full-length financial literacy practice test, above the <b>70% passing line</b>, covering income, budgeting, banking, credit, saving and investing, insurance and big purchases.</div>' +
+    '<div class="what">scored <b>' + score + '%</b> on a full-length financial literacy practice test, above the <b>66% passing line</b>, covering income, budgeting, banking, credit, saving and investing, insurance and big purchases.</div>' +
     '<div class="row"><div class="sig"><b>' + esc(date) + '</b>Date earned</div><div class="seal" aria-label="Score ' + score + ' percent"><b>' + score + '%</b><small>Practice</small></div><div class="sig"><b>Bullsburg LLC</b>bullsburg.com</div></div>' +
     '<div class="fine">Earned in the Bullsburg app from the student’s own practice results. This is a practice achievement, not an official certification of any kind. Official financial literacy tests, like the W!SE test, are given by schools. W!SE is a trademark of Working in Support of Education, which is not affiliated with Bullsburg.</div></div>';
   document.getElementById('print').onclick = function () { window.print(); };
