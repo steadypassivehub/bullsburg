@@ -81,7 +81,38 @@
   function setTrack(t) { try { S.trk = t; save(); } catch (e) {} }
   function openLife() { if (typeof window.TT_openLife === 'function') window.TT_openLife(); }
   function openWise() { if (typeof window.TT_openWise === 'function') window.TT_openWise(); }
+  // ---------- Class plan: the EPF Starter Kit (Teacher Pack) order, one world a week ----------
+  // The teacher picks the week on the dashboard (S.sch.kw = 1-7). With no week set, Bix follows the kit order by progress.
+  var KIT = [6, 7, 8, 9, 10, 11, 1];
+  function inClass() { return !!(S.sch && S.sch.cls); }
+  function kw() { var k = inClass() ? +(S.sch.kw || 0) : 0; return k >= 1 && k <= 7 ? k : 0; }
+  function nextIn(w) { var s = stagesOf(w).filter(function (x) { return !(S.stars && S.stars[x.id]); })[0]; return s && s.id; }
+  function classWorld() { if (!inClass()) return 0; if (kw()) return KIT[kw() - 1];
+    for (var i = 0; i < KIT.length; i++) if (nextIn(KIT[i])) return KIT[i]; return 0; }
+  function wName(w) { try { var o = WORLDS.filter(function (x) { return x.n === w; })[0]; return o ? o.name : ''; } catch (e) { return ''; } }
+  function sTitle(id) { var s = BYID[id], t = (s && s.title) || ''; return /[.?!]$/.test(t) ? t : t + '.'; }
+  window.TT_classWorld = classWorld;
+  window.TT_classNext = function () { try { var w = classWorld(), id = w && nextIn(w); return id && canPlay(id) && isUnlocked(id) ? id : null; } catch (e) { return null; } };
+  // students can open this week's world in order, even if the class skipped ahead of them
+  var _iu = window.isUnlocked;
+  if (typeof _iu === 'function') window.isUnlocked = isUnlocked = function (id) {
+    if (_iu(id)) return true;
+    try { var w = classWorld(), s = BYID[id]; if (!w || !s || s.world !== w) return false;
+      var list = stagesOf(w), i = list.map(function (x) { return x.id; }).indexOf(id);
+      return i === 0 || (i > 0 && !!(S.stars && S.stars[list[i - 1].id])); } catch (e) { return false; } };
   var PLAN = [
+    { id: 'class', when: function () { var w = classWorld(), id = w && nextIn(w); return !!id && canPlay(id); },
+      say: function () { var w = classWorld(), id = nextIn(w), d = doneIn(w), n = stagesOf(w).length, wk = KIT.indexOf(w) + 1, nm = wName(w), t = sTitle(id);
+        var head = kw() ? ['Your class is on Week ' + wk + ': ' + nm + '. ', 'Tu clase est\u00e1 en la semana ' + wk + ': ' + nm + '. ']
+                        : ['Your class plan, week ' + wk + ': ' + nm + '. ', 'El plan de tu clase, semana ' + wk + ': ' + nm + '. '];
+        return d ? [head[0] + 'You\u2019ve done ' + d + ' of ' + n + '. Next up: ' + t, head[1] + 'Llevas ' + d + ' de ' + n + '. Sigue: ' + t]
+                 : [head[0] + 'Start with ' + t + ' I\u2019ll help you the whole way!', head[1] + 'Empieza con ' + t + ' \u00a1Yo te ayudo todo el camino!']; },
+      btn: function () { var w = classWorld(); return doneIn(w) ? ['Keep going', 'Seguir'] : ['Start ' + wName(w), 'Empezar']; },
+      go: function () { var id = nextIn(classWorld()); if (!id) return; try { setTrack(trackOf(id)); } catch (e) {} openStage(id); } },
+    { id: 'classahead', when: function () { var k = kw(), w = k && k < 7 ? KIT[k] : 0, id = w && nextIn(w); return !!(k && !nextIn(KIT[k - 1]) && id && canPlay(id) && isUnlocked(id)); },
+      say: function () { var k = kw(), nm = wName(KIT[k - 1]), nx = wName(KIT[k]); return ['You finished this week\u2019s world, ' + nm + '! Want a head start on Week ' + (k + 1) + ': ' + nx + '?', '\u00a1Terminaste el mundo de esta semana, ' + nm + '! \u00bfQuieres adelantarte a la semana ' + (k + 1) + ': ' + nx + '?']; },
+      btn: function () { return ['Start ' + wName(KIT[kw()]), 'Empezar']; },
+      go: function () { var id = nextIn(KIT[kw()]); if (!id) return; try { setTrack(trackOf(id)); } catch (e) {} openStage(id); } },
     { id: 'start', when: function () { return !Object.keys(S.stars || {}).length; },
       say: function () { return ['Your first lesson takes about 2 minutes. Tap Start and I\u2019ll be right here to help!', 'Tu primera lecci\u00f3n toma unos 2 minutos. \u00a1Toca Empezar y yo te ayudo!']; },
       btn: ['Start lesson 1', 'Empezar la lecci\u00f3n 1'], go: function () { openStage('s1'); } },
@@ -122,7 +153,7 @@
     cur = id;
     var long = TIPS[id] && (force || !seen()[id]);
     if (long) { hideActs(); say(L(TIPS[id])); seen()[id] = 1; try { save(); } catch (e) {} return; }
-    if (id === 'map' || id === 'first') { var p = planStep(); if (p) { STEP = p; goBtn.textContent = L(p.btn); acts.hidden = false; return say(L(p.say())); } hideActs(); return say(homeLine()); }
+    if (id === 'map' || id === 'first') { var p = planStep(); if (p) { STEP = p; goBtn.textContent = L(typeof p.btn === 'function' ? p.btn() : p.btn); acts.hidden = false; return say(L(p.say())); } hideActs(); return say(homeLine()); }
     hideActs(); say(SHORT[id] ? L(SHORT[id]) : homeLine());
   }
   bar.querySelector('.coach-face').onclick = function () { if (TIPS[cur]) say(L(TIPS[cur])); else if (SHORT[cur]) say(L(SHORT[cur])); };

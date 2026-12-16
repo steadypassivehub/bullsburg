@@ -1751,10 +1751,10 @@ function renderMap() { const box = $('#worlds'); box.innerHTML = ''; const TK = 
   if (tw.length > 1) { const aw = document.createElement('button'); aw.className = 'btn ghost allw'; aw.textContent = window.TT_allW ? 'Show only my current world' : `See all ${tw.length} worlds`;
     aw.onclick = () => { window.TT_allW = !window.TT_allW; renderMap(); }; box.appendChild(aw); }
   requestAnimationFrame(drawTrails); renderMissions(); renderRanks();
-  const cleared = Object.keys(S.stars).length, ns = nextId && BYID[nextId];
-  const nsNum = ns && !ns.boss ? L.filter(x => x.world === ns.world && !x.boss).findIndex(x => x.id === nextId) + 1 : 0;
-  const needBuy = !nextId && !S.full; $('#continue').textContent = nextId ? (cleared ? 'Continue: ' : 'Start: ') + (ns.boss ? ns.title : 'Stage ' + nsNum + ' · ' + ns.title) : needBuy ? 'Unlock the full game' : 'All stages cleared!'; $('#continue').disabled = !nextId && !needBuy;
-  $('#continue').onclick = () => nextId ? openStage(nextId) : needBuy && openPaywall();
+  const cleared = Object.keys(S.stars).length, contId = (window.TT_classNext && window.TT_classNext()) || nextId, ns = contId && BYID[contId]; /* class students: Continue follows the teacher's week */
+  const nsNum = ns && !ns.boss ? STAGES.map(id => BYID[id]).filter(x => x.world === ns.world && !x.boss).findIndex(x => x.id === contId) + 1 : 0;
+  const needBuy = !contId && !S.full; $('#continue').textContent = contId ? (cleared ? 'Continue: ' : 'Start: ') + (ns.boss ? ns.title : 'Stage ' + nsNum + ' · ' + ns.title) : needBuy ? 'Unlock the full game' : 'All stages cleared!'; $('#continue').disabled = !contId && !needBuy;
+  $('#continue').onclick = () => contId ? (contId !== nextId && trackOf(contId) !== S.trk ? (S.trk = trackOf(contId), save()) : 0, openStage(contId)) : needBuy && openPaywall();
   $('#unlockbtn').hidden = S.full || needBuy || cleared < 3; $('#unlockbtn').onclick = openPaywall; /* no sales pitch before a player has tried a few stages */
   $('#studybtn').hidden = !cleared;
   document.querySelectorAll('.map-grid .side > .card:not(#today-card)').forEach(c => c.hidden = !cleared); /* missions and levels appear after the first stage */ }

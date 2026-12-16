@@ -19,7 +19,7 @@
     if (!st || !st.found) return;
     var had = S.sch || null;
     S.sch = { key: st.key, on: !!st.active, school: st.school, ends: st.ends_on, cls: st.class || '', name: st.name || '', reason: st.reason || '', gave: had ? had.gave : !S.full, checked: today(),
-      sponsor: st.sponsor || null, league: !!st.league, ai: !!st.ai_feedback };
+      sponsor: st.sponsor || null, league: !!st.league, ai: !!st.ai_feedback, kw: st.kit_week || null };
     if (S.sch.on && !S.full) { S.full = true; S.sch.gave = true; }
     if (!S.sch.on && S.full && S.sch.gave) S.full = false;
     save(); refreshAll(); paintButton();
