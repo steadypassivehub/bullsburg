@@ -87,11 +87,16 @@
   function inClass() { return !!(S.sch && S.sch.cls); }
   function kw() { var k = inClass() ? +(S.sch.kw || 0) : 0; return k >= 1 && k <= 7 ? k : 0; }
   function nextIn(w) { var s = stagesOf(w).filter(function (x) { return !(S.stars && S.stars[x.id]); })[0]; return s && s.id; }
-  function classWorld() { if (!inClass()) return 0; if (kw()) return KIT[kw() - 1];
-    for (var i = 0; i < KIT.length; i++) if (nextIn(KIT[i])) return KIT[i]; return 0; }
+  // Everyone follows the kit order: class students by their teacher's week, solo players (app or web) by progress.
+  // Solo players skip a world they can't open yet (full game) and go to the next one they can.
+  function classWorld() { if (kw()) return KIT[kw() - 1];
+    for (var i = 0; i < KIT.length; i++) { var id = nextIn(KIT[i]); if (id && (inClass() || canPlay(id))) return KIT[i]; } return 0; }
   function wName(w) { try { var o = WORLDS.filter(function (x) { return x.n === w; })[0]; return o ? o.name : ''; } catch (e) { return ''; } }
   function sTitle(id) { var s = BYID[id], t = (s && s.title) || ''; return /[.?!]$/.test(t) ? t : t + '.'; }
   window.TT_classWorld = classWorld;
+  // the map may have drawn before this file loaded: redraw once so Continue follows the plan
+  setTimeout(function () { try { if (typeof renderMap === 'function' && document.getElementById('continue')) renderMap(); } catch (e) {} }, 0);
+  window.TT_kitFirst = function () { try { var id = nextIn(KIT[0]); return id && canPlay(id) ? id : null; } catch (e) { return null; } };
   window.TT_classNext = function () { try { var w = classWorld(), id = w && nextIn(w); return id && canPlay(id) && isUnlocked(id) ? id : null; } catch (e) { return null; } };
   // students can open this week's world in order, even if the class skipped ahead of them
   var _iu = window.isUnlocked;
@@ -104,7 +109,8 @@
     { id: 'class', when: function () { var w = classWorld(), id = w && nextIn(w); return !!id && canPlay(id); },
       say: function () { var w = classWorld(), id = nextIn(w), d = doneIn(w), n = stagesOf(w).length, wk = KIT.indexOf(w) + 1, nm = wName(w), t = sTitle(id);
         var head = kw() ? ['Your class is on Week ' + wk + ': ' + nm + '. ', 'Tu clase est\u00e1 en la semana ' + wk + ': ' + nm + '. ']
-                        : ['Your class plan, week ' + wk + ': ' + nm + '. ', 'El plan de tu clase, semana ' + wk + ': ' + nm + '. '];
+                 : inClass() ? ['Your class plan, week ' + wk + ': ' + nm + '. ', 'El plan de tu clase, semana ' + wk + ': ' + nm + '. ']
+                 : ['Next on your plan: ' + nm + '. ', 'Lo siguiente en tu plan: ' + nm + '. '];
         return d ? [head[0] + 'You\u2019ve done ' + d + ' of ' + n + '. Next up: ' + t, head[1] + 'Llevas ' + d + ' de ' + n + '. Sigue: ' + t]
                  : [head[0] + 'Start with ' + t + ' I\u2019ll help you the whole way!', head[1] + 'Empieza con ' + t + ' \u00a1Yo te ayudo todo el camino!']; },
       btn: function () { var w = classWorld(); return doneIn(w) ? ['Keep going', 'Seguir'] : ['Start ' + wName(w), 'Empezar']; },

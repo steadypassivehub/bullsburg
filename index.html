@@ -2669,7 +2669,7 @@ function quickWin() { const es = S.lang === 'es', T = (a, b) => es ? b : a;
     const go = document.createElement('div'); go.className = 'actions';
     go.innerHTML = `<button class="btn sun" id="qw-go">${T('Start my first lesson', 'Empezar mi primera lección')}</button><button class="linkish" id="qw-more">${T('Pick a different start', 'Elegir otro comienzo')}</button>`;
     say.after(go); $('#qw-go').focus();
-    $('#qw-go').onclick = () => { S.onboarded = true; S.xp = (S.xp || 0) + 10; save(); track('goal_invest'); track(S.mode); hud(); pwClose(); openStage('s1'); };
+    $('#qw-go').onclick = () => { S.onboarded = true; S.xp = (S.xp || 0) + 10; save(); track('goal_invest'); track(S.mode); hud(); pwClose(); openStage((window.TT_kitFirst && window.TT_kitFirst()) || 's1'); };
     $('#qw-more').onclick = () => { S.xp = (S.xp || 0) + 10; save(); hud(); showGoals(); }; });
   track('q1');
   const obs = $('#ob-student'); if (obs) obs.onclick = () => { S.mode = 'kid'; S.onboarded = true; save(); hud(); pwClose(); if (window.TT_openStudent) window.TT_openStudent(); };
