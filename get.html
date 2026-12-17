@@ -25,8 +25,16 @@ a.b.o{background:#fff;color:var(--g);border:2px solid var(--g)}
 (function(){
   var IOS='https://apps.apple.com/app/id6833590463', AND='https://play.google.com/store/apps/details?id=com.bullsburg.app';
   var ua=navigator.userAgent||'', ipad=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
-  if(/iPhone|iPad|iPod/.test(ua)||ipad){location.replace(IOS);}
-  else if(/Android/.test(ua)){location.replace(AND);}
+  var ios=/iPhone|iPad|iPod/.test(ua)||ipad, and=/Android/.test(ua);
+  // Count link taps by source (?src=ig, or the app the tap came from) so the Monday scoreboard shows which profile sends people.
+  var tag='';
+  try{ var m=location.search.match(/[?&]src=([a-z0-9]{1,10})/i); if(m) tag=m[1].toLowerCase();
+    else { var r=(document.referrer||'')+' '+ua; tag=/instagram/i.test(r)?'ig':/facebook|FBAN|FBAV/i.test(r)?'fb':/tiktok|musical_ly|BytedanceWebview/i.test(r)?'tt':/youtube/i.test(r)?'yt':''; } }catch(e){}
+  var go=function(){ if(ios) location.replace(IOS); else if(and) location.replace(AND); };
+  if(tag && !/[?&]test=1/.test(location.search)){
+    try{ fetch('https://nvjlgiohvctocgbpegvi.supabase.co/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':'sb_publishable_uY-81hCWhNXbnreZKwT7Tg_USO1Wljj'},body:JSON.stringify({e:'src_tap'+tag,p:ios?'ios':and?'android':'web'})}).catch(function(){}); }catch(e){}
+    setTimeout(go,350);
+  } else go();
 })();
 </script>
 </head><body><main>
