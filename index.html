@@ -299,6 +299,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .qw-top { display: flex; gap: 12px; align-items: center; } .qw-bix { flex: 0 0 64px; width: 64px; height: 64px; } .qw-bix svg { width: 64px; height: 64px; }
 .qw-opt { grid-template-columns: 40px 1fr; } .qw-opt b { align-self: center; } .qw-opt span { grid-row: auto; }
 .qw-yes { border-color: #2E9E5B !important; background: color-mix(in srgb, #2E9E5B 18%, transparent) !important; } .qw-no { opacity: .55; }
+.pw .box .qw-top h2 { font-size: 22px; line-height: 1.2; } .pw .box:has(.qw-top) { padding: 22px 18px; } .pw .box .qw-opt { padding-top: 10px; padding-bottom: 10px; min-height: 0; } #qw-skip { display: block; margin: 10px auto 0; }
 .qw-say { min-height: 22px; margin: 12px 0 0; font-size: 15px; } #qw-more { display: block; margin: 10px auto 0; }
 .ob-mini { grid-template-columns: 1fr; text-align: center; justify-items: center; row-gap: 4px; padding: 10px 6px; }
 .ob-mini span { grid-row: auto; font-size: 24px; } .ob-mini b { font-size: 14px; line-height: 1.2; }
@@ -2405,15 +2406,15 @@ const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'ei
 let GATE = null;
 let pwBack = null;
 function pwShow(html) { if ($('#paywall').hidden) pwBack = document.activeElement; $('#pw-box').innerHTML = html; $('#paywall').hidden = false; const f = $('#pw-box').querySelector('input, .btn'); if (f) f.focus(); }
-function pwClose() { $('#paywall').hidden = true; if (pwBack && pwBack.isConnected && pwBack.focus) try { pwBack.focus(); } catch (e) {} pwBack = null; }
+function pwClose() { delete $('#paywall').dataset.lock; $('#paywall').hidden = true; if (pwBack && pwBack.isConnected && pwBack.focus) try { pwBack.focus(); } catch (e) {} pwBack = null; }
 /* Keyboard: Tab stays inside an open pop-up window until it closes. */
 document.addEventListener('keydown', e => { if (e.key !== 'Tab') return;
   const d = [...document.querySelectorAll('[aria-modal="true"]')].find(x => !x.hidden && x.getClientRects().length); if (!d) return;
   const els = [...d.querySelectorAll('button, input, select, textarea, a[href], summary, [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.getClientRects().length); if (!els.length) return;
   const first = els[0], last = els[els.length - 1], a = document.activeElement;
   if (!d.contains(a)) { e.preventDefault(); first.focus(); } else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); } });
-$('#paywall').addEventListener('click', e => { if (e.target.id === 'paywall') pwClose(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#paywall').hidden) pwClose(); });
+$('#paywall').addEventListener('click', e => { if (e.target.id === 'paywall' && !$('#paywall').dataset.lock) pwClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#paywall').hidden && !$('#paywall').dataset.lock) pwClose(); });
 function openPaywall() { if (S.full) return toast('You already have the full game.');
   if (S.sch && window.TT_studentPaywall) return window.TT_studentPaywall();
   const plan = id => `<button class="plan${PLAN === id ? ' on' : ''}" data-plan="${id}" aria-pressed="${PLAN === id}"><span class="pl-name">${PLANS[id].label}${PLANS[id].tag ? `<i>${PLANS[id].tag}</i>` : ''}</span><span class="pl-price">${planPrice(id)}<small>/${PLANS[id].per}</small></span>${PLANS[id].note ? `<span class="pl-note">${PLANS[id].note}</span>` : ''}</button>`;
@@ -2650,7 +2651,7 @@ function trackVisit() { try { const today = dayKey(); if (!S.inst) { S.inst = to
   const days = Math.round((Date.parse(today) - Date.parse(S.inst)) / 86400000); if (days === 1) track('d1'); else if (days === 7) track('d7'); else if (days === 30) track('d30'); } catch (x) {} }
 function softPaywall(why) { // shown once each, at a high point, to players who don't have the full game
   if (S.full || S.teacher || (S.sch && S.sch.on)) return; S.pwm = S.pwm || {}; if (S.pwm[why]) return; S.pwm[why] = Date.now(); save(); openPaywall(); }
-function onboard() { if (S.onboarded) return; if (S.xp > 0 || Object.keys(S.stars).length) { S.onboarded = true; save(); return; }
+function onboard() { if (S.onboarded) return; const LP = document.getElementById('landing'); if (LP && !LP.hidden) return setTimeout(onboard, 400); /* wait until the welcome page is closed, so the question is really seen */ if (S.xp > 0 || Object.keys(S.stars).length) { S.onboarded = true; save(); return; }
   if (!S.q1) return quickWin(); showGoals(); }
 /* First 30 seconds: one easy question from Bix and a win, before any menu. */
 function quickWin() { const es = S.lang === 'es', T = (a, b) => es ? b : a;
@@ -2659,11 +2660,14 @@ function quickWin() { const es = S.lang === 'es', T = (a, b) => es ? b : a;
   pwShow(`<div class="qw-top">${window.TT_bix ? '<span class="qw-bix">' + window.TT_bix + '</span>' : ''}<div><div class="eyebrow">${T('Quick question from Bix', 'Pregunta rápida de Bix')}</div><h2 id="pw-title">${T('You get $50 for your birthday. What is the smartest move?', 'Te regalan $50 de cumpleaños. ¿Qué es lo más inteligente?')}</h2></div></div>
     <div class="ob-goals" id="qw-opts">${opts.map(o => `<button class="ob-goal qw-opt" data-ok="${o[2]}"><span aria-hidden="true">${o[1]}</span><b>${o[0]}</b></button>`).join('')}</div>
     <p class="qw-say" id="qw-say" role="status" aria-live="polite"></p>
-    ${sch ? `<p style="margin-top:12px;text-align:center"><button class="btn ghost" id="ob-student">🎓 ${T('I have a class code', 'Tengo un código de clase')}</button></p>` : ''}`);
+    ${sch ? `<p style="margin-top:12px;text-align:center"><button class="btn ghost" id="ob-student">🎓 ${T('I have a class code', 'Tengo un código de clase')}</button></p>` : ''}
+    <button class="linkish" id="qw-skip">${T('Skip for now', 'Saltar por ahora')}</button>`);
+  $('#paywall').dataset.lock = '1'; /* a stray tap outside shouldn't close Bix's question */
+  $('#qw-skip').onclick = () => { delete $('#paywall').dataset.lock; showGoals(); };
   const say = $('#qw-say');
   document.querySelectorAll('.qw-opt').forEach(b => b.onclick = () => {
     if (b.dataset.ok !== '1') { b.classList.add('qw-no'); b.disabled = true; say.textContent = T('Not quite! Think about future you too. Try another one.', '¡Casi! Piensa también en tu yo del futuro. Prueba otra.'); return; }
-    S.q1 = 1; save(); track('q1_ok'); b.classList.add('qw-yes');
+    S.q1 = 1; save(); track('q1_ok'); b.classList.add('qw-yes'); $('#qw-skip').remove(); delete $('#paywall').dataset.lock;
     $('#qw-opts').querySelectorAll('button').forEach(x => x.disabled = true);
     say.innerHTML = `<b>${T('Nice! +10 XP.', '¡Muy bien! +10 XP.')}</b> ${T('Saving some and spending some is a budget, and you just made one. Ready for your first 2-minute lesson?', 'Ahorrar una parte y gastar otra es un presupuesto, y acabas de hacer uno. ¿Listo para tu primera lección de 2 minutos?')}`;
     const go = document.createElement('div'); go.className = 'actions';
