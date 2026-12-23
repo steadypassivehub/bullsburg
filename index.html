@@ -243,7 +243,7 @@ canvas { display: block; width: 100%; touch-action: pan-y; }
 .u { color: var(--up); } .d { color: var(--down); }
 .trade { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; margin-top: 12px; }
 .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-.field input[type=number], .field input[type=search], .field input[type=text] { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 16px var(--f-mono); }
+.field input[type=number], .field input[type=search], .field input[type=text], .field input:not([type]) { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 16px var(--f-mono); }
 .status { margin-top: 10px; font-weight: 700; min-height: 22px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .stat { background: var(--surface2); border-radius: 12px; padding: 10px 12px; border: 1px solid var(--line); }
@@ -428,7 +428,7 @@ h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; letter-spacing
 .btn.down { background: linear-gradient(180deg, #FF8E84, #D9443A); color: #2A0503; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px -10px rgba(255,122,112,.7); }
 .seg { background: rgba(0,0,0,.25); border-color: var(--line); }
 .seg button[aria-pressed="true"] { background: var(--surface2); color: var(--accent); box-shadow: inset 0 0 0 1px rgba(227,193,121,.45); }
-input, select, textarea { background: rgba(0,0,0,.25) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+input, select, textarea { background: #FFFFFF !important; color: var(--ink) !important; border-color: #C9D6D0 !important; }
 input:focus, select:focus { border-color: var(--accent) !important; }
 button:focus-visible, input:focus-visible, a:focus-visible { outline-color: #F2D488; }
 /* the map: each world is an engraved certificate */
